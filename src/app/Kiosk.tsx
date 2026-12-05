@@ -104,22 +104,30 @@ function Stage({ settings, fields, ctx }: { settings: SiteSettings; fields: Form
   }, [answers, consent, phase]);
 
   // Keep the focused field above the on-screen keyboard by sliding the whole stage up.
+  // Slides the stage up only while the on-screen keyboard is open and covers the focused field.
+  // The keyboard's height comes from the visual viewport, so closing it (even with the field
+  // still focused, as Android does) puts the form straight back.
   const adjustForKeyboard = useCallback(() => {
+    const vv = window.visualViewport;
+    const keyboard = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
     const el = document.activeElement as HTMLElement | null;
-    if (!el || !formRef.current?.contains(el) || el.tagName === 'BUTTON') { setShift(0); return; }
-    const vvH = window.visualViewport?.height ?? window.innerHeight;
-    const r = el.getBoundingClientRect();
+    const inForm = !!el && !!formRef.current?.contains(el) && el.tagName !== 'BUTTON';
+    if (keyboard < 80 || !inForm) {
+      setShift(0);
+      if (keyboard < 80 && (window.scrollY || document.documentElement.scrollTop)) window.scrollTo(0, 0);
+      return;
+    }
+    const r = el!.getBoundingClientRect();
     setShift((cur) => {
-      const bottom = r.bottom + cur; // position without the current shift
-      const touch = matchMedia('(pointer: coarse)').matches;
-      const need = Math.max(bottom - (vvH - 24), touch ? bottom - window.innerHeight * 0.5 : 0);
-      return Math.max(0, Math.round(need));
+      const bottom = r.bottom + cur; // where the field would be without the current shift
+      return Math.max(0, Math.round(bottom - (vv!.height - 24)));
     });
   }, []);
   useEffect(() => {
     const vv = window.visualViewport;
     vv?.addEventListener('resize', adjustForKeyboard);
-    return () => vv?.removeEventListener('resize', adjustForKeyboard);
+    vv?.addEventListener('scroll', adjustForKeyboard);
+    return () => { vv?.removeEventListener('resize', adjustForKeyboard); vv?.removeEventListener('scroll', adjustForKeyboard); };
   }, [adjustForKeyboard]);
 
   const set = (k: string, v: string | number) => { setAnswers((a) => ({ ...a, [k]: v })); setErrors((e) => ({ ...e, [k]: '' })); };
@@ -180,7 +188,7 @@ function Stage({ settings, fields, ctx }: { settings: SiteSettings; fields: Form
           ref={formRef}
           onSubmit={send}
           noValidate
-          onFocus={() => setTimeout(adjustForKeyboard, 50)}
+          onFocus={() => { setTimeout(adjustForKeyboard, 50); setTimeout(adjustForKeyboard, 400); }}
           onBlur={() => setTimeout(adjustForKeyboard, 100)}
           className="sheet-form"
           style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height, ['--u' as string]: `${(rect.width / 100) * 0.8}px`, opacity: showForm ? 1 : 0, pointerEvents: showForm ? 'auto' : 'none' }}

@@ -163,7 +163,7 @@ export class BoardScene {
   }
 
   /**
-   * The full catch: a ball drops in and bounces once, unfolds facing the camera,
+   * The full catch: a ball is tossed up from below the screen, bounces once, unfolds facing the camera,
    * holds, then shrinks into slot 1 while the others shift and the oldest crumples away.
    */
   async catchReview(id: string, canvas: HTMLCanvasElement, holdSeconds = 4): Promise<void> {
@@ -178,7 +178,7 @@ export class BoardScene {
     const vh = viewSize(this.camera, zFront).h;
     const ballScale = (vh * 0.24) / 0.9;
     m.scale.setScalar(ballScale);
-    m.position.set((card.seed - 0.5) * 1.5, vh / 2 + 1.2, zFront);
+    m.position.set((card.seed - 0.5) * 2.5, -vh / 2 - 1.2, zFront); // thrown up from below the screen
     m.rotation.set(Math.random() * 3, Math.random() * 3, 0);
     m.renderOrder = 10;
 
@@ -188,13 +188,14 @@ export class BoardScene {
 
     await new Promise<void>((done) => {
       const tl = gsap.timeline({ onComplete: done });
-      // drop, bounce once, settle
-      tl.to(m.position, { y: floorY, x: 0, duration: 0.6, ease: 'power2.in' });
-      tl.to(m.rotation, { x: '+=3', y: '+=2', duration: 0.6, ease: 'none' }, '<');
+      // tossed up from below: rises past the middle, drops back, one small bounce, settles
+      tl.to(m.position, { y: floorY + vh * 0.2, x: 0, duration: 0.7, ease: 'power2.out' });
+      tl.to(m.rotation, { x: '-=4', y: '+=2', duration: 0.7, ease: 'power1.out' }, '<');
+      tl.to(m.position, { y: floorY, duration: 0.38, ease: 'power2.in' });
       tl.add(() => playPop());
-      tl.to(m.position, { y: floorY + vh * 0.12, duration: 0.22, ease: 'power2.out' });
-      tl.to(m.position, { y: floorY, duration: 0.22, ease: 'power2.in' });
-      tl.to(m.rotation, { x: '+=1', duration: 0.44, ease: 'none' }, '<-0.22');
+      tl.to(m.position, { y: floorY + vh * 0.06, duration: 0.16, ease: 'power2.out' });
+      tl.to(m.position, { y: floorY, duration: 0.16, ease: 'power2.in' });
+      tl.to(m.rotation, { x: '-=1', duration: 0.5, ease: 'none' }, '<-0.16');
       // unfold to face the camera
       tl.add(() => playCrumple(0.8), '+=0.15');
       tl.to(o, { k: 0, duration: 1.15, ease: 'power2.inOut', onUpdate: () => { infl[0] = o.k; infl[1] = 1 - o.k; } }, '<');
