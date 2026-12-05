@@ -1,3 +1,4 @@
+import { CircleCheck, Loader2, MapPin, Play, Tablet, Tv } from 'lucide-react';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { getBackend, orgIsActive, type Backend } from '../lib/backend';
 import { loadDevice, saveDevice, type DeviceConfig } from '../lib/device';
@@ -45,7 +46,7 @@ export default function Gate({ role, children }: { role: DeviceRole; children: (
 
 export function Splash({ text, sub, big }: { text: string; sub?: string; big?: boolean }) {
   return (
-    <div className="grid h-dvh place-items-center bg-black p-8 text-center text-white">
+    <div className="grid h-dvh place-items-center bg-[#0b0b0f] p-8 text-center text-white">
       <div>
         <div className={big ? 'font-hand text-6xl font-bold' : 'text-white/50'}>{text}</div>
         {sub && <div className="mt-3 text-white/50">{sub}</div>}
@@ -75,26 +76,38 @@ function SitePicker({ backend, role, onDone }: { backend: Backend; role: DeviceR
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
 
+  const Icon = role === 'kiosk' ? Tablet : Tv;
   return (
-    <div className="grid min-h-dvh place-items-center bg-[#0b0b0f] p-6 text-white">
-      <div className="w-full max-w-md space-y-4 rounded-2xl border border-white/10 bg-white/5 p-8">
-        <div className="font-hand text-4xl font-bold">{role === 'kiosk' ? 'This tablet is the kiosk' : 'This screen is the board'}</div>
-        <p className="text-sm text-white/60">Pick the site it belongs to. A site is one tablet + TV pair.</p>
-        {!sites ? <div className="text-white/50">Loading sites…</div> : sites.length === 0 ? <div className="text-white/60">No sites yet. Create one in the dashboard first.</div> : (
+    <div className="light-app grid min-h-dvh place-items-center p-6">
+      <div className="w-full max-w-md space-y-5 rounded-3xl border border-slate-200 bg-white p-8 shadow-xl shadow-slate-900/5">
+        <div className="flex items-center gap-4">
+          <div className="grid h-14 w-14 place-items-center rounded-2xl bg-brand/10 text-brand"><Icon size={28} /></div>
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">Device setup</div>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">{role === 'kiosk' ? 'Use this as the tablet' : 'Use this as the TV'}</h1>
+          </div>
+        </div>
+        <p className="text-sm text-slate-500">Pick the site this {role === 'kiosk' ? 'tablet' : 'screen'} belongs to. A site is one event space with its own tablet and TV.</p>
+        {!sites ? <div className="flex items-center gap-2 text-sm text-slate-400"><Loader2 size={16} className="animate-spin" />Loading sites…</div> : sites.length === 0 ? <div className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">No sites yet. Create one in the dashboard first.</div> : (
           <div className="space-y-2">
             {sites.map((s) => (
-              <label key={s.id} className={`flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 ${site === s.id ? 'border-white/60 bg-white/10' : 'border-white/10'}`}>
-                <input type="radio" name="site" checked={site === s.id} onChange={() => setSite(s.id)} />
-                {s.name}
+              <label key={s.id} className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition ${site === s.id ? 'border-brand bg-brand/5 ring-4 ring-brand/10' : 'border-slate-200 hover:bg-slate-50'}`}>
+                <input type="radio" name="site" className="sr-only" checked={site === s.id} onChange={() => setSite(s.id)} />
+                <MapPin size={18} className={site === s.id ? 'text-brand' : 'text-slate-400'} />
+                <span className="flex-1 font-medium text-slate-800">{s.name}</span>
+                {site === s.id && <CircleCheck size={20} className="text-brand" />}
               </label>
             ))}
           </div>
         )}
-        <label className="block text-sm text-white/60">Device name
-          <input value={name} onChange={(e) => setName(e.target.value)} className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-white outline-none" />
+        <label className="block"><span className="mb-1.5 block text-sm font-medium text-slate-700">Device name</span>
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder={role === 'kiosk' ? 'e.g. Entrance tablet' : 'e.g. Main hall TV'} className="w-full rounded-xl border border-slate-200 px-3.5 py-3 text-slate-900 shadow-sm outline-none focus:border-brand focus:ring-4 focus:ring-brand/10" />
+          <span className="mt-1 block text-xs text-slate-400">Helps you recognise it under Sites &amp; devices.</span>
         </label>
-        {err && <div className="text-sm text-red-400">{err}</div>}
-        <button disabled={!site || busy} onClick={go} className="w-full rounded-lg bg-white py-2.5 font-semibold text-black disabled:opacity-40">{busy ? 'Saving…' : 'Start'}</button>
+        {err && <div className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-600">{err}</div>}
+        <button disabled={!site || busy} onClick={go} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-3 font-semibold text-white shadow-md shadow-brand/30 hover:bg-brand-dark disabled:opacity-40">
+          {busy ? <Loader2 size={18} className="animate-spin" /> : <Play size={18} />}{busy ? 'Saving…' : 'Start'}
+        </button>
       </div>
     </div>
   );

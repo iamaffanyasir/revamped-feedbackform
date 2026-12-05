@@ -3,7 +3,13 @@
 @theme {
   --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
   --font-hand: 'Caveat', cursive;
+  --color-brand: #00509b;
+  --color-brand-dark: #003e78;
+  --color-accent: #fcc401;
 }
+
+/* Dashboard pages are light; the kiosk and board stay dark. */
+.light-app { background: #f6f7f9; color: #0f172a; }
 
 html, body, #root { height: 100%; }
 body { margin: 0; background: #0b0b0f; color: #eee; -webkit-font-smoothing: antialiased; }
@@ -28,7 +34,8 @@ body { margin: 0; background: #0b0b0f; color: #eee; -webkit-font-smoothing: anti
 .sheet-form input:focus, .sheet-form textarea:focus, .sheet-form select:focus { border-color: rgba(29,63,143,.6); }
 .sheet-form .err { font: 600 calc(var(--u) * 2.6) / 1.2 var(--font-sans); color: #b4442c; margin-top: calc(var(--u) * .6); }
 .sheet-form .stars { display: flex; gap: calc(var(--u) * 1.5); margin-top: calc(var(--u) * 1); }
-.sheet-form .stars button { font-size: calc(var(--u) * 8); line-height: 1; background: none; border: 0; padding: 0; color: rgba(43,38,32,.22); transition: transform .15s, color .15s; }
+.sheet-form .stars button { width: calc(var(--u) * 8.5); height: calc(var(--u) * 8.5); line-height: 0; background: none; border: 0; padding: 0; color: rgba(43,38,32,.22); transition: transform .15s, color .15s; }
+.sheet-form .stars button svg { width: 100%; height: 100%; display: block; }
 .sheet-form .stars button.on { color: #e8a33d; }
 .sheet-form .stars button:active { transform: scale(1.25); }
 .sheet-form .consent { display: flex; gap: calc(var(--u) * 2); align-items: flex-start; font: 500 calc(var(--u) * 2.7) / 1.35 var(--font-sans); opacity: .8; margin: calc(var(--u) * 1) 0 calc(var(--u) * 3); }
@@ -37,7 +44,7 @@ body { margin: 0; background: #0b0b0f; color: #eee; -webkit-font-smoothing: anti
 .sheet-form .send:active { transform: scale(.95); }
 
 .hint { position: absolute; left: 0; right: 0; text-align: center; font: 700 clamp(28px, 5vmin, 64px) / 1 var(--font-hand); color: #fff; text-shadow: 0 2px 20px rgba(0,0,0,.6); pointer-events: none; transition: opacity .4s, transform .4s; }
-.hint .arrow { display: block; font-size: 1.4em; animation: bob 1.2s ease-in-out infinite; }
+.hint .arrow { display: block; width: 1.3em; height: 1.3em; margin: 0 auto .15em; animation: bob 1.2s ease-in-out infinite; }
 @keyframes bob { 50% { transform: translateY(-14px); } }
 .toast { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); font: 700 clamp(48px, 10vmin, 140px) / 1 var(--font-hand); color: #fff; text-shadow: 0 4px 30px rgba(0,0,0,.5); pointer-events: none; animation: pop 2.2s ease forwards; white-space: nowrap; }
 @keyframes pop { 0% { opacity: 0; transform: translate(-50%, -40%) scale(.8); } 15%, 75% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -60%) scale(1); } }

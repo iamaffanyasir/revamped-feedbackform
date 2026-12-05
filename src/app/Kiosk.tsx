@@ -1,3 +1,4 @@
+import { ArrowUp } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { KioskScene, type KioskPhase } from '../scenes/KioskScene';
 import { drawKioskPaper, fontsReady, newCanvas } from '../scenes/drawPaper';
@@ -210,7 +211,7 @@ function Stage({ settings, fields, ctx }: { settings: SiteSettings; fields: Form
       </div>
 
       <div className="hint" style={{ bottom: '6%', opacity: phase === 'ball' ? 1 : 0, transform: `scale(${weak % 2 ? 1.08 : 1})` }} key={`hint-${weak}`}>
-        <span className="arrow">↑</span>
+        <ArrowUp className="arrow" strokeWidth={3} />
         {weak > 0 ? 'Flick it up!' : 'Now flick it up!'}
       </div>
       {toast > 0 && <div className="toast" key={toast}>{settings.thank_you_text}</div>}
@@ -231,7 +232,7 @@ function Field({ f, value, error, onChange }: { f: FormField; value: string | nu
       input = (
         <div className="stars" role="radiogroup" aria-label={f.label}>
           {[1, 2, 3, 4, 5].map((n) => (
-            <button type="button" key={n} aria-label={`${n} star${n > 1 ? 's' : ''}`} className={Number(v) >= n ? 'on' : ''} onClick={() => onChange(n)}>★</button>
+            <button type="button" key={n} aria-label={`${n} star${n > 1 ? 's' : ''}`} className={Number(v) >= n ? 'on' : ''} onClick={() => onChange(n)}><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" /></svg></button>
           ))}
         </div>
       );

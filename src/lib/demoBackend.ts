@@ -27,7 +27,7 @@ function seed(): DB {
   const samples: [string, number, string][] = [
     ['Aisha', 5, 'Best cold coffee in town. The paper toss thing is genius!'],
     ['Rohan', 4, 'Lovely staff and super quick service.'],
-    ['Meera', 5, 'Came for the croissants, stayed for the vibes ✨'],
+    ['Meera', 5, 'Came for the croissants, stayed for the vibes'],
     ['Kabir', 5, 'My kids made me write three of these.'],
     ['Zoya', 4, 'Cozy corner seats, great music.'],
   ];

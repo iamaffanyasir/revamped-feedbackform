@@ -1,10 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom';
+import {
+  Check, CloudOff, Download, ExternalLink, Inbox, LayoutDashboard, LifeBuoy, ListChecks, Loader2, MapPin, Monitor, Palette,
+  Rocket, ShieldCheck, Tablet, Tv, Type, UserRound, type LucideIcon,
+} from 'lucide-react';
 import { getBackend, orgIsActive, type Backend } from '../lib/backend';
 import type { FormField, Profile, Site, SiteSettings } from '../lib/types';
 import Login from '../app/Login';
 import { Splash } from '../app/Gate';
+import { BrandMark } from '../app/Brand';
 import { AccountPage, AppearancePage, BoardPage, ExportPage, FormPage, ReviewsPage, SitesPage, TextPage } from './pages';
+import { OverviewPage } from './Overview';
+import { GuidePage, HelpPage } from './Guide';
 
 export interface AdminCtx {
   backend: Backend;
@@ -19,16 +26,12 @@ export interface AdminCtx {
   reloadSites: () => Promise<void>;
 }
 
-const NAV = [
-  ['appearance', 'Appearance'],
-  ['form', 'Form builder'],
-  ['text', 'Text'],
-  ['board', 'Board'],
-  ['reviews', 'Reviews'],
-  ['export', 'Export'],
-  ['sites', 'Sites & devices'],
-  ['account', 'Account'],
-] as const;
+const NAV: { group: string; items: [string, string, LucideIcon][] }[] = [
+  { group: 'Overview', items: [['overview', 'Dashboard', LayoutDashboard], ['setup', 'Setup guide', Rocket]] },
+  { group: 'Design', items: [['form', 'Form builder', ListChecks], ['text', 'Text & wording', Type], ['appearance', 'Look & feel', Palette], ['board', 'TV board', Tv]] },
+  { group: 'Responses', items: [['reviews', 'Reviews', Inbox], ['export', 'Export', Download]] },
+  { group: 'Manage', items: [['sites', 'Sites & devices', Monitor], ['account', 'Account', UserRound], ['help', 'Help & guidelines', LifeBuoy]] },
+];
 
 export default function Admin() {
   const [backend, setBackend] = useState<Backend | null>(null);
@@ -86,39 +89,83 @@ function Dashboard({ backend, profile }: { backend: Backend; profile: Profile })
   }, [backend, siteId]);
 
   const site = sites.find((s) => s.id === siteId);
+  const initials = (profile.org?.name ?? profile.email ?? '?').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 
   return (
-    <div className="min-h-dvh bg-[#0b0b0f] text-white">
-      <header className="sticky top-0 z-20 flex items-center gap-4 border-b border-white/10 bg-[#0b0b0f]/90 px-6 py-3 backdrop-blur">
-        <Link to="/" className="font-hand text-3xl font-bold">Paper Toss</Link>
-        <span className="text-sm text-white/40">{profile.org?.name ?? 'Super-admin'}</span>
-        <div className="ml-auto flex items-center gap-3">
-          <span className="text-xs text-white/40">{saved === 'saving' ? 'Saving…' : saved === 'saved' ? 'Saved ✓' : saved === 'error' ? 'Save failed' : ''}</span>
-          {sites.length > 0 && (
-            <select value={siteId} onChange={(e) => setSiteId(e.target.value)} className="rounded-lg border border-white/10 bg-black/40 px-3 py-1.5 text-sm">
-              {sites.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-            </select>
-          )}
-          {profile.role === 'superadmin' && <Link to="/super" className="text-sm text-white/60 hover:text-white">Super-admin →</Link>}
-        </div>
-      </header>
-      <div className="mx-auto flex max-w-7xl gap-8 px-6 py-8">
-        <nav className="sticky top-20 hidden h-fit w-48 shrink-0 space-y-1 md:block">
-          {NAV.map(([to, label]) => (
-            <NavLink key={to} to={`/admin/${to}`} className={({ isActive }) => `block rounded-lg px-3 py-2 text-sm ${isActive ? 'bg-white/10 text-white' : 'text-white/50 hover:text-white'}`}>{label}</NavLink>
+    <div className="light-app flex min-h-dvh">
+      {/* sidebar */}
+      <aside className="z-30 hidden w-64 shrink-0 border-r border-slate-200 bg-white lg:block">
+        <div className="sticky top-0 flex h-dvh flex-col">
+        <Link to="/admin/overview" className="flex items-center gap-3 px-5 py-5">
+          <BrandMark />
+          <div>
+            <div className="font-hand text-[28px] font-bold leading-none text-slate-900">Paper Toss</div>
+            <div className="mt-0.5 text-[11px] font-medium uppercase tracking-wider text-slate-400">by Eventegration</div>
+          </div>
+        </Link>
+        <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-6 pt-2">
+          {NAV.map((g) => (
+            <div key={g.group}>
+              <div className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{g.group}</div>
+              {g.items.map(([to, label, Icon]) => (
+                <NavLink key={to} to={`/admin/${to}`} className={({ isActive }) => `group flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition ${isActive ? 'bg-brand/10 text-brand' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}>
+                  <Icon size={18} strokeWidth={2} />{label}
+                </NavLink>
+              ))}
+            </div>
           ))}
         </nav>
-        <main className="min-w-0 flex-1">
-          <nav className="mb-6 flex gap-2 overflow-x-auto md:hidden">
-            {NAV.map(([to, label]) => <NavLink key={to} to={`/admin/${to}`} className={({ isActive }) => `shrink-0 rounded-full px-3 py-1.5 text-sm ${isActive ? 'bg-white text-black' : 'bg-white/10'}`}>{label}</NavLink>)}
+        <div className="border-t border-slate-100 p-4">
+          <div className="flex items-center gap-3">
+            <div className="grid h-9 w-9 place-items-center rounded-full bg-slate-900 text-xs font-bold text-white">{initials}</div>
+            <div className="min-w-0">
+              <div className="truncate text-sm font-semibold text-slate-800">{profile.org?.name ?? 'Super-admin'}</div>
+              <div className="truncate text-xs text-slate-500">{profile.email}</div>
+            </div>
+          </div>
+        </div>
+        </div>
+      </aside>
+
+      <div className="min-w-0 flex-1">
+        {/* top bar */}
+        <header className="sticky top-0 z-20 flex flex-wrap items-center gap-3 border-b border-slate-200 bg-white/85 px-6 py-3 backdrop-blur">
+          {sites.length > 0 && (
+            <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white py-1.5 pl-3 pr-1 shadow-sm">
+              <MapPin size={16} className="text-brand" />
+              <span className="text-xs font-medium text-slate-400">Site</span>
+              <select value={siteId} onChange={(e) => setSiteId(e.target.value)} className="cursor-pointer bg-transparent py-1 pr-2 text-sm font-semibold text-slate-800 outline-none">
+                {sites.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+            </label>
+          )}
+          <SaveState s={saved} />
+          <div className="ml-auto flex items-center gap-2">
+            {site && (
+              <>
+                <a href="/kiosk" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"><Tablet size={16} />Open tablet<ExternalLink size={13} className="text-slate-400" /></a>
+                <a href="/board" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"><Tv size={16} />Open TV<ExternalLink size={13} className="text-slate-400" /></a>
+              </>
+            )}
+            {profile.role === 'superadmin' && <Link to="/super" className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-3 py-2 text-sm font-medium text-white"><ShieldCheck size={16} />Super-admin</Link>}
+          </div>
+          <nav className="flex w-full gap-1.5 overflow-x-auto pb-1 lg:hidden">
+            {NAV.flatMap((g) => g.items).map(([to, label, Icon]) => (
+              <NavLink key={to} to={`/admin/${to}`} className={({ isActive }) => `inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm ${isActive ? 'bg-brand text-white' : 'bg-slate-100 text-slate-600'}`}><Icon size={14} />{label}</NavLink>
+            ))}
           </nav>
+        </header>
+
+        <main className="mx-auto max-w-6xl px-6 py-8">
           {!site ? (
-            sites.length === 0 ? <SitesPage ctx={{ backend, profile, sites, reloadSites }} /> : <div className="text-white/50">Loading…</div>
-          ) : !settings ? <div className="text-white/50">Loading…</div> : (() => {
+            sites.length === 0 ? <SitesPage ctx={{ backend, profile, sites, reloadSites }} /> : <div className="text-slate-400">Loading…</div>
+          ) : !settings ? <div className="flex items-center gap-2 text-slate-400"><Loader2 size={16} className="animate-spin" />Loading…</div> : (() => {
             const ctx: AdminCtx = { backend, profile, sites, site, settings, fields, patch, saveFields, reloadSites };
             return (
               <Routes>
-                <Route index element={<Navigate to="appearance" replace />} />
+                <Route index element={<Navigate to="overview" replace />} />
+                <Route path="overview" element={<OverviewPage ctx={ctx} />} />
+                <Route path="setup" element={<GuidePage ctx={ctx} />} />
                 <Route path="appearance" element={<AppearancePage ctx={ctx} />} />
                 <Route path="form" element={<FormPage ctx={ctx} />} />
                 <Route path="text" element={<TextPage ctx={ctx} />} />
@@ -127,7 +174,8 @@ function Dashboard({ backend, profile }: { backend: Backend; profile: Profile })
                 <Route path="export" element={<ExportPage ctx={ctx} />} />
                 <Route path="sites" element={<SitesPage ctx={ctx} />} />
                 <Route path="account" element={<AccountPage ctx={ctx} />} />
-                <Route path="*" element={<Navigate to="/admin/appearance" replace />} />
+                <Route path="help" element={<HelpPage />} />
+                <Route path="*" element={<Navigate to="/admin/overview" replace />} />
               </Routes>
             );
           })()}
@@ -135,4 +183,11 @@ function Dashboard({ backend, profile }: { backend: Backend; profile: Profile })
       </div>
     </div>
   );
+}
+
+function SaveState({ s }: { s: 'idle' | 'saving' | 'saved' | 'error' }) {
+  if (s === 'idle') return <span className="text-xs text-slate-400">Changes save automatically</span>;
+  if (s === 'saving') return <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500"><Loader2 size={14} className="animate-spin" />Saving…</span>;
+  if (s === 'saved') return <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600"><Check size={14} strokeWidth={3} />All changes saved</span>;
+  return <span className="inline-flex items-center gap-1.5 text-xs font-medium text-red-600"><CloudOff size={14} />Save failed</span>;
 }
