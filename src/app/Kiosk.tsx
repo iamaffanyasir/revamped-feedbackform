@@ -183,7 +183,7 @@ function Stage({ settings, fields, ctx }: { settings: SiteSettings; fields: Form
           onFocus={() => setTimeout(adjustForKeyboard, 50)}
           onBlur={() => setTimeout(adjustForKeyboard, 100)}
           className="sheet-form"
-          style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height, ['--u' as string]: `${rect.width / 100}px`, opacity: showForm ? 1 : 0, pointerEvents: showForm ? 'auto' : 'none' }}
+          style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height, ['--u' as string]: `${(rect.width / 100) * 0.8}px`, opacity: showForm ? 1 : 0, pointerEvents: showForm ? 'auto' : 'none' }}
         >
           <h1>{settings.heading}</h1>
           {settings.subheading && <div className="sub">{settings.subheading}</div>}
@@ -217,7 +217,7 @@ function Field({ f, value, error, onChange }: { f: FormField; value: string | nu
   let input: React.ReactNode;
   switch (f.type) {
     case 'textarea':
-      input = <textarea rows={3} maxLength={1000} value={v} onChange={(e) => onChange(e.target.value)} />;
+      input = <textarea rows={2} maxLength={1000} value={v} onChange={(e) => onChange(e.target.value)} />;
       break;
     case 'rating':
       input = (

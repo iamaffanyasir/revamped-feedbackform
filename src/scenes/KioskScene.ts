@@ -59,7 +59,7 @@ export class KioskScene {
     this.tex = canvasTexture(this.canvas, this.renderer);
     this.mat = paperMaterial(this.tex);
     this.mesh = new THREE.Mesh(paperGeometry(quality), this.mat);
-    this.mesh.morphTargetInfluences = [0];
+    this.mesh.morphTargetInfluences = [0, 0];
     this.scene.add(this.mesh);
     this.shadow.visible = false;
     this.scene.add(this.shadow);

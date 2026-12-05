@@ -229,3 +229,14 @@ create policy wallpapers_delete on storage.objects for delete to authenticated
   using (bucket_id = 'wallpapers' and ((storage.foldername(name))[1] = public.my_org()::text or public.is_superadmin()));
 create policy wallpapers_read on storage.objects for select to authenticated
   using (bucket_id = 'wallpapers' and ((storage.foldername(name))[1] = public.my_org()::text or public.is_superadmin()));
+
+-- ------------------------------------------------------------------ API grants
+-- Newer Supabase projects don't grant API roles access to tables made in SQL.
+-- Row-level security above still decides which rows each user sees.
+grant usage on schema public to authenticated, service_role;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant all on all tables in schema public to service_role;
+grant execute on all functions in schema public to authenticated, service_role;
+alter default privileges in schema public grant select, insert, update, delete on tables to authenticated;
+alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant execute on functions to authenticated, service_role;

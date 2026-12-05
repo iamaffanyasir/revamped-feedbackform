@@ -340,7 +340,12 @@ export function SitesPage({ ctx }: { ctx: Pick<AdminCtx, 'backend' | 'profile' |
           </div>
         ))}
       </div>
-      {sites.length < max && (
+      {!profile.org_id && (
+        <div className="mt-4 rounded-lg bg-amber-400/10 px-4 py-3 text-sm text-amber-100">
+          You're signed in as the super-admin, which has no organisation of its own. Create a client under <a href="/super" className="underline">Super-admin</a> first; you can then manage its sites here.
+        </div>
+      )}
+      {profile.org_id && sites.length < max && (
         <form className="mt-4 flex gap-2" onSubmit={async (e) => { e.preventDefault(); if (!name.trim()) return; try { await backend.createSite(name.trim()); setName(''); reloadSites(); } catch (x) { alert((x as Error).message); } }}>
           <input className={`${inputCls} max-w-xs`} placeholder="New site name, e.g. Rooftop" value={name} onChange={(e) => setName(e.target.value)} />
           <Btn type="submit">Add site</Btn>

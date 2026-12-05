@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
-import { SHEET_H, SHEET_W, canvasTexture, makeLights, makeRenderer, paperGeometry, paperMaterial, viewSize, type Quality } from './paper';
+import { CREASE_VARIANTS, SHEET_H, SHEET_W, canvasTexture, creasedNormalMap, makeLights, makeRenderer, paperGeometry, paperMaterial, viewSize, type Quality } from './paper';
 import { playCrumple, playPop } from '../lib/sound';
 
 interface Card {
@@ -114,10 +114,12 @@ export class BoardScene {
 
   private makeCard(id: string, canvas: HTMLCanvasElement): Card {
     const tex = canvasTexture(canvas, this.renderer);
-    const mat = paperMaterial(tex);
-    const mesh = new THREE.Mesh(paperGeometry(this.opts.quality), mat);
-    mesh.morphTargetInfluences = [0];
     const seed = hash(id);
+    // Every card has been crumpled once, so it shows fold lines; one of a few patterns per card.
+    const variant = Math.floor(hash(id + 'c') * CREASE_VARIANTS);
+    const mat = paperMaterial(tex, creasedNormalMap(variant), 1);
+    const mesh = new THREE.Mesh(paperGeometry(this.opts.quality, variant), mat);
+    mesh.morphTargetInfluences = [0, 1];
     const tape = new THREE.Mesh(this.tapeGeo, new THREE.MeshStandardMaterial({ color: 0xf3ecd2, transparent: true, opacity: 0.78, roughness: 0.6, side: THREE.DoubleSide }));
     tape.position.set((seed - 0.5) * 0.4, SHEET_H / 2 - 0.02, 0.01);
     tape.rotation.z = (hash(id + 't') - 0.5) * 0.5;
@@ -170,6 +172,7 @@ export class BoardScene {
     const card = this.makeCard(id, canvas);
     const m = card.mesh, infl = m.morphTargetInfluences!;
     infl[0] = 1;
+    infl[1] = 0;
     card.tape.visible = false;
     const zFront = 4;
     const vh = viewSize(this.camera, zFront).h;
@@ -194,7 +197,7 @@ export class BoardScene {
       tl.to(m.rotation, { x: '+=1', duration: 0.44, ease: 'none' }, '<-0.22');
       // unfold to face the camera
       tl.add(() => playCrumple(0.8), '+=0.15');
-      tl.to(o, { k: 0, duration: 1.15, ease: 'power2.inOut', onUpdate: () => { infl[0] = o.k; } }, '<');
+      tl.to(o, { k: 0, duration: 1.15, ease: 'power2.inOut', onUpdate: () => { infl[0] = o.k; infl[1] = 1 - o.k; } }, '<');
       tl.to(m.rotation, { x: 0, y: 0, z: 0, duration: 1.15, ease: 'power2.inOut' }, '<');
       tl.to(m.scale, { x: bigScale, y: bigScale, z: bigScale, duration: 1.15, ease: 'power2.inOut' }, '<');
       tl.to(m.position, { x: 0, y: 0, duration: 1.15, ease: 'power2.inOut' }, '<');
@@ -208,7 +211,7 @@ export class BoardScene {
     for (const c of leaving) {
       const lo = { k: 0 };
       c.tape.visible = false;
-      gsap.to(lo, { k: 1, duration: 0.7, ease: 'power2.in', onUpdate: () => { c.mesh.morphTargetInfluences![0] = lo.k; } });
+      gsap.to(lo, { k: 1, duration: 0.7, ease: 'power2.in', onUpdate: () => { c.mesh.morphTargetInfluences![0] = lo.k; c.mesh.morphTargetInfluences![1] = 1 - lo.k; } });
       gsap.to(c.mesh.position, { y: -this.view.h / 2 - 2, z: 1, duration: 1.0, delay: 0.55, ease: 'power2.in', onComplete: () => this.disposeCard(c) });
       gsap.to(c.mesh.rotation, { x: 2, z: '+=2', duration: 1.5, ease: 'power1.in' });
     }

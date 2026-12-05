@@ -19,7 +19,7 @@ export function fontsReady() {
 export function newCanvas(w: number) {
   const c = document.createElement('canvas');
   c.width = w;
-  c.height = Math.round(w * (2.97 / 2.1));
+  c.height = w; // square sheet
   return c;
 }
 
