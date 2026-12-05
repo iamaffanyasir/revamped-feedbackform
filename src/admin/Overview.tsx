@@ -51,7 +51,7 @@ export function OverviewPage({ ctx }: { ctx: AdminCtx }) {
 
       {!ins ? <div className="h-40 animate-pulse rounded-2xl bg-slate-200/60" /> : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <Kpi icon={MessageSquareText} label="Reviews" value={ins.total.toLocaleString()} delta={pct(ins.total, ins.prevTotal)} sub={`vs previous ${range} days`} />
             <Kpi icon={Star} label="Average rating" value={ins.avg ? ins.avg.toFixed(1) : '—'} extra={ins.avg ? <Stars value={Math.round(ins.avg)} size={16} /> : null} delta={ins.avg && ins.prevAvg ? ((ins.avg - ins.prevAvg) / ins.prevAvg) * 100 : null} sub="out of 5" />
             <Kpi icon={Smile} label="Happy guests" value={ins.happy == null ? '—' : `${Math.round(ins.happy * 100)}%`} sub="gave 4 or 5 stars" bar={ins.happy ?? 0} />
@@ -171,16 +171,16 @@ const pct = (a: number, b: number) => (b ? ((a - b) / b) * 100 : null);
 
 export function Kpi({ icon: Icon, label, value, sub, delta, extra, bar }: { icon: LucideIcon; label: string; value: string; sub?: string; delta?: number | null; extra?: React.ReactNode; bar?: number }) {
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,.04)]">
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-slate-500">{label}</span>
-        <div className="grid h-9 w-9 place-items-center rounded-xl bg-brand/10 text-brand"><Icon size={18} /></div>
+    <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,.04)] sm:p-5">
+      <div className="flex items-start justify-between gap-2">
+        <span className="text-xs font-medium text-slate-500 sm:text-sm">{label}</span>
+        <div className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand sm:h-9 sm:w-9"><Icon size={17} /></div>
       </div>
-      <div className="mt-2 flex items-end gap-3">
-        <span className="text-3xl font-bold tracking-tight text-slate-900">{value}</span>
-        {extra && <span className="mb-1.5">{extra}</span>}
+      <div className="mt-1 flex flex-wrap items-end gap-x-3 sm:mt-2">
+        <span className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{value}</span>
+        {extra && <span className="mb-1 sm:mb-1.5">{extra}</span>}
       </div>
-      <div className="mt-2 flex items-center gap-2 text-xs text-slate-500">
+      <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
         {delta != null && isFinite(delta) && (
           <span className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-semibold ${delta >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'}`}>
             {delta >= 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}{Math.abs(delta).toFixed(0)}%
@@ -205,13 +205,13 @@ export function BarChart({ data, height, color = 'bg-brand', every }: { data: { 
           <div className="pointer-events-none absolute inset-x-0 top-0 border-t border-dashed border-slate-100" />
           <div className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-slate-100" />
           {data.map((d, i) => (
-            <div key={i} title={`${d.label}: ${d.value}`} className="group relative flex h-full flex-1 items-end">
+            <div key={i} title={`${d.label}: ${d.value}`} className="group relative flex h-full w-0 flex-1 items-end">
               <div className={`w-full rounded-t-[4px] ${color} opacity-85 transition group-hover:opacity-100`} style={{ height: `${(d.value / max) * 100}%`, minHeight: d.value ? 3 : 0 }} />
             </div>
           ))}
         </div>
         <div className="flex gap-[3px] pt-1.5">
-          {data.map((d, i) => <div key={i} className="flex-1 overflow-visible whitespace-nowrap text-center text-[10px] text-slate-400">{i % step === 0 ? d.label : ''}</div>)}
+          {data.map((d, i) => <div key={i} className="w-0 flex-1 overflow-visible whitespace-nowrap text-center text-[10px] text-slate-400">{i % step === 0 ? d.label : ''}</div>)}
         </div>
       </div>
     </div>

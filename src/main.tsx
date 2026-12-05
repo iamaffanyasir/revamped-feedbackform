@@ -6,6 +6,7 @@ import '@fontsource/caveat/700.css';
 import '@fontsource-variable/inter';
 import './index.css';
 import Home from './app/Home';
+import ShortLink from './app/ShortLink';
 
 const Kiosk = lazy(() => import('./app/Kiosk'));
 const Board = lazy(() => import('./app/Board'));
@@ -24,6 +25,8 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/" element={<Home />} />
           <Route path="/kiosk" element={<Kiosk />} />
           <Route path="/board" element={<Board />} />
+          <Route path="/t/:code?" element={<ShortLink role="kiosk" />} />
+          <Route path="/b/:code?" element={<ShortLink role="board" />} />
           <Route path="/admin/*" element={<Admin />} />
           <Route path="/super" element={<Super />} />
         </Routes>

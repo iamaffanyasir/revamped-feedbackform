@@ -11,6 +11,7 @@ import { exportCsv, exportXlsx } from '../lib/export';
 import type { Device, FieldType, FormField, Review, ReviewStatus } from '../lib/types';
 import { randomPastel, resizeImage, timeAgo, uid } from '../lib/util';
 import { PAPER_FONTS, paperFont } from '../lib/fonts';
+import { DeviceLinks } from './DeviceLinks';
 
 type P = { ctx: AdminCtx };
 
@@ -356,6 +357,8 @@ export function ReviewsPage({ ctx }: P) {
   const { backend, site, fields, settings } = ctx;
   const [rows, setRows] = useState<Review[] | null>(null);
   const [q, setQ] = useState({ search: '', from: '', to: '', status: 'all' as ReviewStatus | 'all' });
+  const [shown, setShown] = useState(30);
+  useEffect(() => setShown(30), [q]);
 
   const load = useCallback(async () => {
     setRows(await backend.listReviews(site.id, {
@@ -379,11 +382,11 @@ export function ReviewsPage({ ctx }: P) {
   return (
     <div className="space-y-6">
       <PageHeader icon={Inbox} title="Reviews" desc={settings.moderation === 'manual' ? 'Approval is on: approve a review to send it to the TV.' : 'Reviews go to the TV as soon as they are thrown. Hide one to take it down instantly.'} />
-      <div className="grid gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm md:grid-cols-[1fr_auto_auto_auto]">
-        <div className="relative"><Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" /><input className={`${inputCls} pl-9`} placeholder="Search names and words…" value={q.search} onChange={(e) => setQ({ ...q, search: e.target.value })} /></div>
+      <div className="grid grid-cols-2 gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm sm:p-4 md:grid-cols-[1fr_auto_auto_auto]">
+        <div className="relative col-span-2 md:col-span-1"><Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" /><input className={`${inputCls} pl-9`} placeholder="Search names and words…" value={q.search} onChange={(e) => setQ({ ...q, search: e.target.value })} /></div>
         <input type="date" aria-label="From" className={inputCls} value={q.from} onChange={(e) => setQ({ ...q, from: e.target.value })} />
         <input type="date" aria-label="To" className={inputCls} value={q.to} onChange={(e) => setQ({ ...q, to: e.target.value })} />
-        <select className={inputCls} value={q.status} onChange={(e) => setQ({ ...q, status: e.target.value as ReviewStatus | 'all' })}>
+        <select className={`${inputCls} col-span-2 md:col-span-1`} value={q.status} onChange={(e) => setQ({ ...q, status: e.target.value as ReviewStatus | 'all' })}>
           <option value="all">All reviews</option>
           {(Object.keys(STATUS) as ReviewStatus[]).map((s) => <option key={s} value={s}>{STATUS[s].label}</option>)}
         </select>
@@ -392,11 +395,11 @@ export function ReviewsPage({ ctx }: P) {
         <>
           <div className="text-sm text-slate-500">{rows.length} review{rows.length === 1 ? '' : 's'}</div>
           <div className="space-y-3">
-            {rows.map((r) => {
+            {rows.slice(0, shown).map((r) => {
               const st = STATUS[r.status];
               return (
-                <div key={r.id} className="flex gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-                  <span className="mt-1 h-12 w-12 shrink-0 rotate-[-3deg] rounded-lg border border-black/5 shadow" style={{ background: r.paper_color }} />
+                <div key={r.id} className="flex flex-wrap gap-x-4 gap-y-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:flex-nowrap sm:p-5">
+                  <span className="mt-1 h-10 w-10 sm:h-12 sm:w-12 shrink-0 rotate-[-3deg] rounded-lg border border-black/5 shadow" style={{ background: r.paper_color }} />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
                       <Badge tone={st.tone} icon={st.icon}>{st.label}</Badge>
@@ -411,7 +414,7 @@ export function ReviewsPage({ ctx }: P) {
                       ))}
                     </dl>
                   </div>
-                  <div className="flex shrink-0 flex-col gap-1.5">
+                  <div className="flex w-full shrink-0 flex-wrap justify-end gap-1.5 border-t border-slate-100 pt-3 sm:w-auto sm:flex-col sm:justify-start sm:border-0 sm:pt-0">
                     {r.status === 'hidden' ? <Btn small icon={Eye} onClick={() => act(r, settings.moderation === 'manual' ? 'approved' : 'thrown')}>Show again</Btn>
                       : settings.moderation === 'manual' && r.status === 'thrown' && <Btn small kind="primary" icon={Check} onClick={() => act(r, 'approved')}>Approve</Btn>}
                     {r.status !== 'hidden' && <Btn small icon={EyeOff} onClick={() => act(r, 'hidden')}>Hide</Btn>}
@@ -421,6 +424,7 @@ export function ReviewsPage({ ctx }: P) {
               );
             })}
           </div>
+          {rows.length > shown && <div className="flex justify-center"><Btn onClick={() => setShown((n) => n + 30)}>Show 30 more ({rows.length - shown} left)</Btn></div>}
         </>
       )}
     </div>
@@ -492,8 +496,13 @@ export function SitesPage({ ctx }: { ctx: Pick<AdminCtx, 'backend' | 'profile' |
             <label className="block"><span className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-500"><Hash size={12} />Site name (click to rename)</span>
               <input className={`${inputCls} font-semibold`} defaultValue={s.name} onBlur={async (e) => { if (e.target.value.trim() && e.target.value !== s.name) { await backend.renameSite(s.id, e.target.value.trim()); reloadSites(); } }} />
             </label>
+            <div className="mt-4">
+              <div className="mb-2 text-xs font-medium text-slate-500">Short links: type one in the device's browser. It connects to this site by itself; sign in once the first time.</div>
+              <DeviceLinks site={s} />
+            </div>
             <div className="mt-4 space-y-2">
-              {(devices[s.id] ?? []).length === 0 && <div className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-500">No devices yet. Open <b>/kiosk</b> on the tablet and <b>/board</b> on the TV, sign in and pick this site.</div>}
+              <div className="text-xs font-medium text-slate-500">Connected devices</div>
+              {(devices[s.id] ?? []).length === 0 && <div className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-500">No devices yet. Open the tablet link on the tablet and the TV link on the TV.</div>}
               {(devices[s.id] ?? []).map((d) => {
                 const fresh = d.last_seen_at && Date.now() - new Date(d.last_seen_at).getTime() < 11 * 60_000;
                 const Icon = d.role === 'kiosk' ? Tablet : Tv;

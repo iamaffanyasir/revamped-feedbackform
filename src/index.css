@@ -10,6 +10,10 @@
 
 /* Dashboard pages are light; the kiosk and board stay dark. */
 .light-app { background: #f6f7f9; color: #0f172a; }
+/* Grid and flex children may shrink below their content, so nothing pushes past a phone screen. */
+.light-app .grid > *, .light-app section { min-width: 0; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
 
 html, body, #root { height: 100%; }
 body { margin: 0; background: #0b0b0f; color: #eee; -webkit-font-smoothing: antialiased; }

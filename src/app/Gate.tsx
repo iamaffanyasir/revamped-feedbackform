@@ -4,6 +4,7 @@ import { getBackend, orgIsActive, type Backend } from '../lib/backend';
 import { loadDevice, saveDevice, type DeviceConfig } from '../lib/device';
 import type { DeviceRole, Profile, Site } from '../lib/types';
 import Login from './Login';
+import { clearPendingCode, getPendingCode } from '../lib/shortlinks';
 
 export interface GateCtx { backend: Backend; profile: Profile; device: DeviceConfig; preview: boolean; recheck: () => void }
 
@@ -19,6 +20,8 @@ export default function Gate({ role, children }: { role: DeviceRole; children: (
   const [profile, setProfile] = useState<Profile | null | undefined>(undefined);
   const [device, setDevice] = useState<DeviceConfig | null>(() => (preview && previewSite ? { siteId: previewSite, siteName: '', deviceId: null, role } : loadDevice(role)));
   const [error, setError] = useState('');
+  const [code, setCode] = useState(() => (preview ? null : getPendingCode(role)));
+  const codeDone = useCallback((d: DeviceConfig | null) => { clearPendingCode(role); setCode(null); if (d) setDevice(d); }, [role]);
 
   const recheck = useCallback(() => {
     getBackend().then(async (b) => {
@@ -40,8 +43,39 @@ export default function Gate({ role, children }: { role: DeviceRole; children: (
   if (!backend || profile === undefined) return <Splash text="Starting…" />;
   if (!profile) return error ? <Splash text={`Can't reach the server: ${error}`} /> : <Login backend={backend} title={role === 'kiosk' ? 'Set up this tablet' : 'Set up this TV'} onDone={recheck} />;
   if (!orgIsActive(profile)) return <Splash big text="Subscription inactive" sub="Please contact your provider to renew." />;
+  if (code) return <PairByCode backend={backend} role={role} code={code} current={device} onDone={codeDone} />;
   if (!device) return <SitePicker backend={backend} role={role} onDone={setDevice} />;
   return <>{children({ backend, profile, device, preview, recheck })}</>;
+}
+
+/** Opened from a short link: connect this device to the site with that code, no picking needed. */
+function PairByCode({ backend, role, code, current, onDone }: { backend: Backend; role: DeviceRole; code: string; current: DeviceConfig | null; onDone: (d: DeviceConfig | null) => void }) {
+  const [err, setErr] = useState('');
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      try {
+        const site = (await backend.listSites()).find((s) => s.pair_code === code);
+        if (!live) return;
+        if (!site) { setErr(`No site with code ${code} on this account. Check the link in the dashboard under Sites & devices.`); return; }
+        if (current?.siteId === site.id) { onDone(null); return; }
+        const deviceId = await backend.registerDevice(site.id, role, `${role === 'kiosk' ? 'Tablet' : 'TV'} · ${site.name}`);
+        const d: DeviceConfig = { siteId: site.id, siteName: site.name, deviceId, role };
+        saveDevice(d);
+        if (live) onDone(d);
+      } catch (e) { if (live) setErr((e as Error).message); }
+    })();
+    return () => { live = false; };
+  }, [backend, role, code, current, onDone]);
+  if (!err) return <Splash text="Connecting…" />;
+  return (
+    <div className="grid h-dvh place-items-center bg-[#0b0b0f] p-8 text-center text-white">
+      <div className="max-w-md space-y-5">
+        <div className="text-white/70">{err}</div>
+        <button onClick={() => onDone(null)} className="rounded-xl bg-white px-5 py-3 font-semibold text-slate-900">Choose the site instead</button>
+      </div>
+    </div>
+  );
 }
 
 export function Splash({ text, sub, big }: { text: string; sub?: string; big?: boolean }) {

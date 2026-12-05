@@ -9,10 +9,10 @@ export const inputCls =
 export function PageHeader({ icon: Icon, title, desc, right }: { icon: LucideIcon; title: string; desc?: ReactNode; right?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-      <div className="flex items-start gap-4">
-        <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand/10 text-brand"><Icon size={24} strokeWidth={2} /></div>
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">{title}</h1>
+      <div className="flex min-w-0 items-start gap-3 sm:gap-4">
+        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-brand/10 text-brand sm:h-12 sm:w-12"><Icon size={22} strokeWidth={2} /></div>
+        <div className="min-w-0">
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">{title}</h1>
           {desc && <p className="mt-1 max-w-2xl text-sm text-slate-500">{desc}</p>}
         </div>
       </div>
@@ -23,8 +23,8 @@ export function PageHeader({ icon: Icon, title, desc, right }: { icon: LucideIco
 
 export function Section({ title, desc, children, right, icon: Icon }: { title: string; desc?: ReactNode; children: ReactNode; right?: ReactNode; icon?: LucideIcon }) {
   return (
-    <section className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,.04)]">
-      <div className="mb-5 flex items-start justify-between gap-4">
+    <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,.04)] sm:p-6">
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="flex items-start gap-3">
           {Icon && <Icon size={20} className="mt-0.5 shrink-0 text-brand" />}
           <div>

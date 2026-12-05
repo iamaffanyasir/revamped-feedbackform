@@ -10,7 +10,7 @@ import Login from '../app/Login';
 import { Splash } from '../app/Gate';
 import { Badge, Btn, Callout, Empty, Section, Segmented, inputCls } from '../admin/ui';
 import { BarChart, Kpi } from '../admin/Overview';
-import { BrandLockup } from '../app/Brand';
+import { BrandLockup, BrandMark } from '../app/Brand';
 
 export default function Super() {
   const [backend, setBackend] = useState<Backend | null>(null);
@@ -88,12 +88,13 @@ function Console({ backend }: { backend: Backend }) {
   return (
     <div className="light-app min-h-dvh">
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-6 py-3">
-          <div className="flex items-center gap-3">
-            <BrandLockup size={34} />
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="hidden sm:block"><BrandLockup size={34} /></span>
+            <span className="sm:hidden"><BrandMark /></span>
             <span className="inline-flex items-center gap-1 rounded-full bg-slate-900 px-2.5 py-1 text-xs font-medium text-white"><ShieldCheck size={12} />Super-admin</span>
           </div>
-          <nav className="flex gap-1">
+          <nav className="order-last flex w-full gap-1 md:order-none md:w-auto">
             {TABS.map((t) => (
               <button key={t.id} onClick={() => setTab(t.id)} className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition ${tab === t.id ? 'bg-brand/10 text-brand' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}>
                 <t.icon size={16} />{t.label}
@@ -101,14 +102,14 @@ function Console({ backend }: { backend: Backend }) {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
-            <Btn small icon={RefreshCw} onClick={load} disabled={loading}>{loading ? 'Updating…' : 'Refresh'}</Btn>
-            <Btn small kind="primary" icon={UserPlus} onClick={() => setCreating(true)}>New client</Btn>
-            <Btn small kind="ghost" icon={LogOut} onClick={async () => { await backend.signOut(); location.reload(); }}>Sign out</Btn>
+            <Btn small icon={RefreshCw} title="Refresh" onClick={load} disabled={loading}><span className="hidden sm:inline">{loading ? 'Updating…' : 'Refresh'}</span></Btn>
+            <Btn small kind="primary" icon={UserPlus} title="New client" onClick={() => setCreating(true)}><span className="hidden sm:inline">New client</span></Btn>
+            <Btn small kind="ghost" icon={LogOut} title="Sign out" onClick={async () => { await backend.signOut(); location.reload(); }}><span className="hidden sm:inline">Sign out</span></Btn>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl space-y-6 px-6 py-8">
+      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
         {err && <Callout tone="warn" title="Could not load the dashboard">{err}</Callout>}
         {!data && !err && <div className="py-20 text-center text-slate-400">Loading…</div>}
         {data && tab === 'overview' && <OverviewTab data={data} onOpen={setOpenId} onCreate={() => setCreating(true)} onAll={() => setTab('clients')} />}
@@ -155,7 +156,7 @@ function OverviewTab({ data, onOpen, onCreate, onAll }: { data: SuperOverview; o
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">Overview</h1>
         <p className="mt-1 text-sm text-slate-500">All clients, sites and devices at a glance.</p>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-5">
         <Kpi icon={Building2} label="Clients" value={String(t.total)} sub={`${t.count.active + t.count.expiring} active · ${t.newThisMonth} new this month`} />
         <Kpi icon={MapPin} label="Sites in use" value={String(t.used)} extra={<span className="text-sm text-slate-400">of {t.allotted} allotted</span>} bar={t.allotted ? t.used / t.allotted : 0} />
         <Kpi icon={MessageSquareText} label="Reviews · 30 days" value={t.r30.toLocaleString()} delta={pct(t.r30, t.rPrev)} sub={`${t.rAll.toLocaleString()} all time`} />
@@ -245,10 +246,10 @@ function ClientsTab({ data, onOpen, onCreate }: { data: SuperOverview; onOpen: (
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Clients</h1>
           <p className="mt-1 text-sm text-slate-500">Click a client to manage their plan, site allowance and login.</p>
         </div>
-        <Btn kind="primary" icon={UserPlus} onClick={onCreate}>New client</Btn>
+        <span className="hidden sm:block"><Btn kind="primary" icon={UserPlus} onClick={onCreate}>New client</Btn></span>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <div className="relative w-full max-w-xs">
+        <div className="relative w-full sm:max-w-xs">
           <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input className={`${inputCls} pl-9`} placeholder="Search name or email" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
@@ -257,7 +258,29 @@ function ClientsTab({ data, onOpen, onCreate }: { data: SuperOverview; onOpen: (
           { value: 'expired', label: `Expired ${count('expired')}` }, { value: 'disabled', label: `Disabled ${count('disabled')}` },
         ]} />
       </div>
-      <div className="overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,.04)]">
+      <div className="grid gap-3 sm:grid-cols-2 lg:hidden">
+        {list.map((c) => {
+          const s = statusOf(c), d = daysLeft(c);
+          return (
+            <button key={c.org.id} onClick={() => onOpen(c.org.id)} className="rounded-2xl border border-slate-200/80 bg-white p-4 text-left shadow-[0_1px_2px_rgba(15,23,42,.04)] active:bg-slate-50">
+              <div className="flex items-start gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand/10 text-sm font-bold text-brand">{initials(c.org.name)}</span>
+                <div className="min-w-0 flex-1"><div className="truncate font-semibold text-slate-900">{c.org.name}</div><div className="truncate text-xs text-slate-500">{c.owner_email ?? 'No login'}</div></div>
+                <Badge tone={STATUS[s].tone}>{STATUS[s].label}</Badge>
+              </div>
+              <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+                <div><div className="text-xs text-slate-400">Plan ends</div><div className="text-slate-700">{fmtDate(c.org.plan_expires_at)}</div>{d != null && <div className={`text-xs ${d < 0 ? 'text-red-600' : d <= 30 ? 'text-amber-600' : 'text-slate-400'}`}>{d < 0 ? `${-d} days ago` : `${d} days left`}</div>}</div>
+                <div><div className="text-xs text-slate-400">Sites</div><SitesBar used={c.sites} max={c.org.max_sites} /></div>
+                <div><div className="text-xs text-slate-400">Devices</div><div className="flex items-center gap-1.5 text-slate-700"><span className={`h-2 w-2 rounded-full ${c.devices_online ? 'bg-emerald-500' : 'bg-slate-300'}`} />{c.devices_online} of {c.devices} online</div></div>
+                <div><div className="text-xs text-slate-400">Reviews · 30 days</div><div className="flex items-center gap-2"><b className="tabular-nums text-slate-800">{c.reviews_30d}</b><Spark values={c.daily} /></div></div>
+              </div>
+              <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500"><span>Last activity {timeAgo(c.last_activity)}</span><span className="inline-flex items-center gap-1 font-semibold text-brand">Manage<ChevronRight size={14} /></span></div>
+            </button>
+          );
+        })}
+        {list.length === 0 && <div className="sm:col-span-2"><Empty icon={Search} title="No clients match">Try another search or filter.</Empty></div>}
+      </div>
+      <div className="hidden overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,.04)] lg:block">
         <table className="w-full min-w-[960px] text-left text-sm">
           <thead className="border-b border-slate-100 bg-slate-50/60 text-xs font-medium uppercase tracking-wider text-slate-400">
             <tr><th className="px-5 py-3">Client</th><th className="px-3">Status</th><th className="px-3">Plan ends</th><th className="px-3">Sites</th><th className="px-3">Devices</th><th className="px-3">Reviews · 30 days</th><th className="px-3">Last activity</th><th /></tr>
@@ -299,7 +322,7 @@ function CopyBtn({ text }: { text: string }) {
 
 function Block({ icon: Icon, title, children, right }: { icon: LucideIcon; title: string; children: React.ReactNode; right?: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white p-5">
+    <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900"><Icon size={16} className="text-brand" />{title}</h3>{right}</div>
       {children}
     </div>
@@ -337,7 +360,7 @@ function ClientDrawer({ c, backend, onClose, onChanged }: { c: ClientStats; back
     <div className="fixed inset-0 z-40 flex justify-end">
       <div className="absolute inset-0 bg-slate-900/30 backdrop-blur-[2px]" onClick={onClose} />
       <aside className="relative flex h-full w-full max-w-2xl flex-col bg-slate-50 shadow-2xl">
-        <div className="flex items-start gap-4 border-b border-slate-200 bg-white px-6 py-5">
+        <div className="flex items-start gap-3 border-b border-slate-200 bg-white px-4 py-4 sm:gap-4 sm:px-6 sm:py-5">
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand/10 text-lg font-bold text-brand">{initials(c.org.name)}</span>
           <div className="min-w-0 flex-1">
             {editing ? (
@@ -359,7 +382,7 @@ function ClientDrawer({ c, backend, onClose, onChanged }: { c: ClientStats; back
           <button onClick={onClose} title="Close" className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><X size={20} /></button>
         </div>
 
-        <div className="flex-1 space-y-4 overflow-y-auto p-6">
+        <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
           {note && <Callout tone="info">{note}</Callout>}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[
@@ -470,7 +493,7 @@ function NewClient({ backend, onClose, onCreated }: { backend: Backend; onClose:
   return (
     <div className="fixed inset-0 z-50 grid place-items-center p-4">
       <div className="absolute inset-0 bg-slate-900/30 backdrop-blur-[2px]" onClick={onClose} />
-      <div className="relative w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl">
+      <div className="relative max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl sm:p-6">
         <div className="mb-5 flex items-start justify-between">
           <div className="flex items-center gap-3">
             <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand/10 text-brand"><UserPlus size={20} /></span>

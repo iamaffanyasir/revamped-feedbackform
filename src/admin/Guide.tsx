@@ -7,6 +7,7 @@ import {
 import type { AdminCtx } from './Admin';
 import type { Device, Review } from '../lib/types';
 import { defaultSettings } from '../lib/defaults';
+import { shortUrl, typedUrl } from '../lib/shortlinks';
 import { Btn, Callout, PageHeader, Section } from './ui';
 
 export interface SetupStep {
@@ -23,7 +24,6 @@ export function useSetupSteps(ctx: AdminCtx, devices: Device[], reviews: Review[
   }, [key]);
 
   const s = ctx.settings, d = defaultSettings(s.site_id);
-  const origin = typeof location !== 'undefined' ? location.origin : '';
   const steps = useMemo<SetupStep[]>(() => {
     const raw: Omit<SetupStep, 'done'>[] = [
       { id: 'form', icon: ListChecks, title: 'Choose your questions', summary: 'Decide what guests write on the paper.', to: '/admin/form', action: 'Open form builder',
@@ -38,18 +38,18 @@ export function useSetupSteps(ctx: AdminCtx, devices: Device[], reviews: Review[
       { id: 'pin', icon: KeyRound, title: 'Set the TV board and staff PIN', summary: 'How many reviews show, the layout, and a PIN only staff know.', to: '/admin/board', action: 'Open TV board settings',
         how: ['Choose how many reviews stay on the wall (6–20).', 'Turn on "Approve first" if you want to check reviews before they show.', 'Change the staff PIN from 1234 to your own number.'],
         auto: s.exit_pin !== d.exit_pin },
-      { id: 'tablet', icon: Tablet, title: 'Connect the tablet', summary: 'This is where guests write their review.', to: '/admin/sites', action: 'See devices', url: `${origin}/kiosk`,
-        how: ['On the tablet, open Chrome or Safari and go to the address below.', 'Sign in with your dashboard email and password.', 'Pick this site and press Start. The tablet goes full screen.', 'Tip: use the browser menu, then Add to Home screen, so it opens like an app.'],
+      { id: 'tablet', icon: Tablet, title: 'Connect the tablet', summary: 'This is where guests write their review.', to: '/admin/sites', action: 'See devices', url: shortUrl('kiosk', ctx.site),
+        how: ['On the tablet, open Chrome or Safari and type the short link below.', 'Sign in with your dashboard email and password (only the first time).', 'It connects to this site by itself. Tap once to go full screen.', 'Tip: use the browser menu, then Add to Home screen, so it opens like an app.'],
         auto: devices.some((x) => x.role === 'kiosk') },
-      { id: 'tv', icon: Tv, title: 'Connect the TV', summary: 'The big screen where reviews land and pin to the wall.', to: '/admin/sites', action: 'See devices', url: `${origin}/board`,
-        how: ['On the TV, a laptop plugged into it, or a TV stick, open the browser and go to the address below.', 'Sign in and pick the same site.', 'Click once anywhere to go full screen.', 'A green dot in the top-right corner means it is live.'],
+      { id: 'tv', icon: Tv, title: 'Connect the TV', summary: 'The big screen where reviews land and pin to the wall.', to: '/admin/sites', action: 'See devices', url: shortUrl('board', ctx.site),
+        how: ['On the TV, a laptop plugged into it, or a TV stick, open the browser and type the short link below.', 'Sign in once. The TV remembers it and connects to this site by itself.', 'Click once anywhere to go full screen.', 'A green dot in the top-right corner means it is live.'],
         auto: devices.some((x) => x.role === 'board') },
       { id: 'test', icon: Send, title: 'Do a test throw', summary: 'Write a review on the tablet and flick it to the TV.', to: '/admin/reviews', action: 'See reviews',
         how: ['Fill in the paper and press Send. It crumples into a ball.', 'Flick the ball upwards with your finger.', 'Watch it land on the TV, unfold and pin to the wall.', 'You can hide or delete test reviews under Reviews.'],
         auto: reviews.length > 0 },
     ];
     return raw.map((r) => ({ ...r, done: r.auto || !!manual[r.id] }));
-  }, [ctx.fields, s, d, devices, reviews, manual, origin]);
+  }, [ctx.fields, ctx.site, s, d, devices, reviews, manual]);
 
   return { steps, done: steps.filter((x) => x.done).length, mark };
 }
@@ -129,7 +129,7 @@ function CopyUrl({ url }: { url: string }) {
   return (
     <div className="mt-4 flex max-w-lg items-center gap-2 rounded-xl border border-slate-200 bg-white p-1.5 pl-3.5 shadow-sm">
       <MapPin size={15} className="shrink-0 text-slate-400" />
-      <code className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-800">{url}</code>
+      <code className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-800" title={url}>{typedUrl(url)}</code>
       <Btn small icon={ok ? Check : Copy} onClick={() => { navigator.clipboard?.writeText(url); setOk(true); setTimeout(() => setOk(false), 1500); }}>{ok ? 'Copied' : 'Copy'}</Btn>
     </div>
   );

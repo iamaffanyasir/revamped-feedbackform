@@ -8,6 +8,7 @@ import { getBackend, orgIsActive, type Backend } from '../lib/backend';
 import type { FormField, Profile, Site, SiteSettings } from '../lib/types';
 import Login from '../app/Login';
 import { Splash } from '../app/Gate';
+import { shortPath } from '../lib/shortlinks';
 import { BrandMark } from '../app/Brand';
 import { AccountPage, AppearancePage, BoardPage, ExportPage, FormPage, ReviewsPage, SitesPage, TextPage } from './pages';
 import { OverviewPage } from './Overview';
@@ -129,33 +130,34 @@ function Dashboard({ backend, profile }: { backend: Backend; profile: Profile })
 
       <div className="min-w-0 flex-1">
         {/* top bar */}
-        <header className="sticky top-0 z-20 flex flex-wrap items-center gap-3 border-b border-slate-200 bg-white/85 px-6 py-3 backdrop-blur">
+        <header className="sticky top-0 z-20 flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white/90 px-4 pb-2 pt-3 backdrop-blur sm:gap-3 sm:px-6 sm:py-3">
+          <Link to="/admin/overview" className="lg:hidden" title="Dashboard"><BrandMark /></Link>
           {sites.length > 0 && (
-            <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white py-1.5 pl-3 pr-1 shadow-sm">
-              <MapPin size={16} className="text-brand" />
-              <span className="text-xs font-medium text-slate-400">Site</span>
-              <select value={siteId} onChange={(e) => setSiteId(e.target.value)} className="cursor-pointer bg-transparent py-1 pr-2 text-sm font-semibold text-slate-800 outline-none">
+            <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-white py-1.5 pl-3 pr-1 shadow-sm sm:flex-none">
+              <MapPin size={16} className="shrink-0 text-brand" />
+              <span className="hidden text-xs font-medium text-slate-400 sm:inline">Site</span>
+              <select value={siteId} onChange={(e) => setSiteId(e.target.value)} className="min-w-0 flex-1 cursor-pointer truncate bg-transparent py-1 pr-2 text-sm font-semibold text-slate-800 outline-none">
                 {sites.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
             </label>
           )}
-          <SaveState s={saved} />
-          <div className="ml-auto flex items-center gap-2">
+          <span className="hidden md:inline"><SaveState s={saved} /></span>
+          <div className="flex items-center gap-2 sm:ml-auto">
             {site && (
               <>
-                <a href="/kiosk" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"><Tablet size={16} />Open tablet<ExternalLink size={13} className="text-slate-400" /></a>
-                <a href="/board" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"><Tv size={16} />Open TV<ExternalLink size={13} className="text-slate-400" /></a>
+                <a href={shortPath('kiosk', site)} target="_blank" rel="noreferrer" title="Open tablet" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 sm:px-3"><Tablet size={16} /><span className="hidden sm:inline">Open tablet</span><ExternalLink size={13} className="hidden text-slate-400 sm:block" /></a>
+                <a href={shortPath('board', site)} target="_blank" rel="noreferrer" title="Open TV" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 sm:px-3"><Tv size={16} /><span className="hidden sm:inline">Open TV</span><ExternalLink size={13} className="hidden text-slate-400 sm:block" /></a>
               </>
             )}
           </div>
-          <nav className="flex w-full gap-1.5 overflow-x-auto pb-1 lg:hidden">
+          <nav className="no-scrollbar -mx-4 flex w-[calc(100%+2rem)] gap-1.5 overflow-x-auto px-4 pb-1 pt-1 sm:-mx-6 sm:w-[calc(100%+3rem)] sm:px-6 lg:hidden">
             {NAV.flatMap((g) => g.items).map(([to, label, Icon]) => (
-              <NavLink key={to} to={`/admin/${to}`} className={({ isActive }) => `inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm ${isActive ? 'bg-brand text-white' : 'bg-slate-100 text-slate-600'}`}><Icon size={14} />{label}</NavLink>
+              <NavLink key={to} to={`/admin/${to}`} ref={(el) => { if (el?.getAttribute('aria-current') === 'page') el.scrollIntoView({ block: 'nearest', inline: 'center' }); }} className={({ isActive }) => `inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium ${isActive ? 'bg-brand text-white' : 'bg-slate-100 text-slate-600'}`}><Icon size={14} />{label}</NavLink>
             ))}
           </nav>
         </header>
 
-        <main className="mx-auto max-w-6xl px-6 py-8">
+        <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
           {!site ? (
             sites.length === 0 ? <SitesPage ctx={{ backend, profile, sites, reloadSites }} /> : <div className="text-slate-400">Loading…</div>
           ) : !settings ? <div className="flex items-center gap-2 text-slate-400"><Loader2 size={16} className="animate-spin" />Loading…</div> : (() => {
