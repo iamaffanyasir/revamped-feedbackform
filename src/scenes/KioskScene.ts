@@ -167,7 +167,7 @@ export class KioskScene {
     // Generous grab: anywhere near the ball; a touch far away pulls the ball to the finger.
     this.dragging = true;
     this.pointerId = e.pointerId;
-    this.renderer.domElement.setPointerCapture(e.pointerId);
+    try { this.renderer.domElement.setPointerCapture(e.pointerId); } catch { /* some browsers refuse; dragging still works */ }
     this.target.copy(w);
     this.samples = [{ t: performance.now(), x: w.x, y: w.y }];
   };
