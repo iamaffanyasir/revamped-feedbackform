@@ -32,7 +32,7 @@ With no Supabase keys the app runs in **demo mode**: data lives in the browser a
    supabase functions deploy create-client
    supabase functions deploy set-client-status
    ```
-4. Create your own user in **Authentication → Users**, then make it the super-admin:
+4. Create your own user in **Authentication → Users**, then make it the super-admin (full walkthrough: [SUPER-ADMIN-SETUP.md](SUPER-ADMIN-SETUP.md)):
    ```sql
    insert into profiles (id, role, full_name) values ('<your auth user id>', 'superadmin', 'Me');
    ```
