@@ -10,6 +10,7 @@ import { isContactField } from '../lib/defaults';
 import { exportCsv, exportXlsx } from '../lib/export';
 import type { Device, FieldType, FormField, Review, ReviewStatus } from '../lib/types';
 import { randomPastel, resizeImage, timeAgo, uid } from '../lib/util';
+import { PAPER_FONTS, paperFont } from '../lib/fonts';
 
 type P = { ctx: AdminCtx };
 
@@ -156,7 +157,7 @@ export function FormPage({ ctx }: P) {
       <PageHeader icon={ListChecks} title="Form builder" desc="The questions printed on the paper. Guests answer them on the tablet, top to bottom."
         right={<><Btn icon={Plus} onClick={() => add()}>Add question</Btn><Btn kind="primary" icon={Check} disabled={!dirty || busy} onClick={save}>{busy ? 'Saving…' : dirty ? 'Save form' : 'Saved'}</Btn></>} />
       {dirty && <Callout tone="warn">You have unsaved changes. Press <b>Save form</b> to update the tablet.</Callout>}
-      <div className="grid gap-6 xl:grid-cols-[1fr_300px]">
+      <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
         <div className="space-y-3">
           {list.map((f, i) => {
             const T = typeOf(f.type);
@@ -205,6 +206,7 @@ export function FormPage({ ctx }: P) {
           {list.length === 0 && <Empty icon={ListChecks} title="No questions yet">Add at least one question so guests have something to write.</Empty>}
         </div>
         <div className="space-y-4">
+          <FontPicker ctx={ctx} />
           <Section title="Add a question" desc="Pick an answer type.">
             <div className="grid gap-2">
               {TYPES.map((t) => (
@@ -220,6 +222,34 @@ export function FormPage({ ctx }: P) {
         </div>
       </div>
     </div>
+  );
+}
+
+function FontPicker({ ctx }: P) {
+  const cur = paperFont(ctx.settings.form_font);
+  return (
+    <Section icon={Type} title="Paper font" desc="The writing on the tablet form and on the TV cards. Saved instantly.">
+      {(['Handwritten', 'Standard'] as const).map((g) => (
+        <div key={g} className="mb-4 last:mb-0">
+          <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{g === 'Handwritten' ? 'Handwritten' : 'Standard (website fonts)'}</div>
+          <div className="grid gap-1.5">
+            {PAPER_FONTS.filter((f) => f.group === g).map((f) => {
+              const on = f.id === cur.id;
+              return (
+                <button key={f.id} type="button" onClick={() => ctx.patch({ form_font: f.id })} aria-pressed={on}
+                  className={`flex items-center gap-3 rounded-xl border px-3 py-2 text-left transition ${on ? 'border-brand bg-brand/5 ring-4 ring-brand/10' : 'border-slate-200 hover:border-brand/40 hover:bg-slate-50'}`}>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate leading-tight text-[#1d3f8f]" style={{ fontFamily: f.family, fontWeight: f.bold, fontSize: 24 * f.scale }}>How was the event?</div>
+                    <div className="mt-0.5 truncate text-xs text-slate-500"><b className="font-semibold text-slate-700">{f.name}</b> · {f.style}</div>
+                  </div>
+                  {on ? <Check size={18} strokeWidth={3} className="shrink-0 text-brand" /> : <span className="h-[18px] w-[18px] shrink-0 rounded-full border-2 border-slate-300" />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </Section>
   );
 }
 

@@ -16,6 +16,7 @@ export const defaultSettings = (site_id: string): SiteSettings => ({
   moderation: 'auto',
   quality: 'high',
   exit_pin: '1234',
+  form_font: 'caveat',
 });
 
 export const defaultFields = (site_id: string): Omit<FormField, 'id'>[] => [

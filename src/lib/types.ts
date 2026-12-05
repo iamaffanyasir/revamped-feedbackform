@@ -52,6 +52,8 @@ export interface SiteSettings {
   moderation: 'auto' | 'manual';
   quality: 'high' | 'low';
   exit_pin: string;
+  /** Font the paper is written in, see lib/fonts.ts. */
+  form_font: string;
   updated_at?: string;
 }
 

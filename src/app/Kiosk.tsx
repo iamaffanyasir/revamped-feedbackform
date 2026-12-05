@@ -1,7 +1,8 @@
 import { ArrowUp } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { KioskScene, type KioskPhase } from '../scenes/KioskScene';
-import { drawKioskPaper, fontsReady, newCanvas } from '../scenes/drawPaper';
+import { drawKioskPaper, fontsReady, newCanvas, setPaperFont } from '../scenes/drawPaper';
+import { paperFont } from '../lib/fonts';
 import { isContactField } from '../lib/defaults';
 import { flushQueue, goFullscreen, keepAwake, submitOrQueue, throwOrQueue } from '../lib/device';
 import { unlockAudio } from '../lib/sound';
@@ -34,7 +35,8 @@ function Kiosk({ backend, device, preview, recheck }: GateCtx) {
   }, [backend, device.deviceId, preview]);
 
   if (!settings) return <Splash text="Loading…" />;
-  return <Stage key={settings.quality} settings={settings} fields={fields} ctx={{ backend, device, preview }} />;
+  setPaperFont(settings.form_font);
+  return <Stage key={`${settings.quality}-${settings.form_font}`} settings={settings} fields={fields} ctx={{ backend, device, preview }} />;
 }
 
 function Stage({ settings, fields, ctx }: { settings: SiteSettings; fields: FormField[]; ctx: Pick<GateCtx, 'backend' | 'device' | 'preview'> }) {
@@ -192,7 +194,7 @@ function Stage({ settings, fields, ctx }: { settings: SiteSettings; fields: Form
           onFocus={() => { setTimeout(adjustForKeyboard, 50); setTimeout(adjustForKeyboard, 400); }}
           onBlur={() => setTimeout(adjustForKeyboard, 100)}
           className="sheet-form"
-          style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height, ['--u' as string]: `${(rect.width / 100) * 0.8}px`, opacity: showForm ? 1 : 0, pointerEvents: showForm ? 'auto' : 'none' }}
+          style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height, ['--u' as string]: `${(rect.width / 100) * 0.8}px`, ['--font-hand' as string]: paperFont(settings.form_font).family, ['--hs' as string]: paperFont(settings.form_font).scale, opacity: showForm ? 1 : 0, pointerEvents: showForm ? 'auto' : 'none' }}
         >
           <h1>{settings.heading}</h1>
           {settings.subheading && <div className="sub">{settings.subheading}</div>}

@@ -2,18 +2,27 @@
 // on the tablet (after Send) and on the TV board.
 import { boardFields, isContactField } from '../lib/defaults';
 import type { FormField, Review } from '../lib/types';
+import { paperFont, type PaperFont } from '../lib/fonts';
 
 export const HAND = "'Caveat', 'Segoe Print', 'Bradley Hand', cursive";
 export const SANS = "'Inter Variable', 'Inter', system-ui, sans-serif";
 
-let fontsPromise: Promise<unknown> | null = null;
+/** The font the paper is written in (set from the site's settings). */
+let font: PaperFont = paperFont('caveat');
+export function setPaperFont(id?: string | null) { font = paperFont(id); }
+const hand = (weight: 'regular' | 'bold', px: number) => `${font[weight]} ${px * font.scale}px ${font.family}`;
+
+const loaded = new Map<string, Promise<unknown>>();
 export function fontsReady() {
-  fontsPromise ??= Promise.all([
-    document.fonts.load(`700 40px Caveat`),
-    document.fonts.load(`500 40px Caveat`),
-    document.fonts.load(`600 20px 'Inter Variable'`),
-  ]).catch(() => null);
-  return fontsPromise;
+  const f = font;
+  if (!loaded.has(f.id)) {
+    loaded.set(f.id, Promise.all([
+      document.fonts.load(`${f.bold} 40px '${f.load}'`),
+      document.fonts.load(`${f.regular} 40px '${f.load}'`),
+      document.fonts.load(`600 20px 'Inter Variable'`),
+    ]).catch(() => null));
+  }
+  return loaded.get(f.id)!;
 }
 
 export function newCanvas(w: number) {
@@ -113,7 +122,7 @@ function layout(x: CanvasRenderingContext2D, w: number, _h: number, items: Item[
         y += w * 0.04;
       }
       const fs = w * (it.kind === 'body' ? 0.078 : 0.06) * scale;
-      x.font = `500 ${fs}px ${HAND}`;
+      x.font = hand('regular', fs);
       const lines = wrap(x, String(it.value), maxW);
       for (const line of lines) {
         if (!dry) { x.fillStyle = ink; x.fillText(line, m, y + fs * 0.85); }
@@ -122,7 +131,7 @@ function layout(x: CanvasRenderingContext2D, w: number, _h: number, items: Item[
       y += w * 0.035 * scale;
     } else if (it.kind === 'sign') {
       const fs = w * 0.07 * Math.min(1, scale * 1.15);
-      x.font = `700 ${fs}px ${HAND}`;
+      x.font = hand('bold', fs);
       y = Math.max(y, bottom - fs * 1.2);
       if (!dry) { x.fillStyle = ink; x.textAlign = 'right'; x.fillText(`— ${it.value}`, w - m, y + fs * 0.85); x.textAlign = 'left'; }
       y += fs * 1.2;
@@ -147,7 +156,7 @@ export function drawKioskPaper(c: HTMLCanvasElement, color: string, heading: str
   const w = c.width, h = c.height, m = w * 0.09;
   x.textBaseline = 'alphabetic';
   x.fillStyle = INK;
-  x.font = `700 ${w * 0.085}px ${HAND}`;
+  x.font = hand('bold', w * 0.085);
   const hl = wrap(x, heading, w - m * 2);
   let y = h * 0.075;
   for (const l of hl) { x.fillText(l, m, y + w * 0.07); y += w * 0.09; }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { BoardScene } from '../scenes/BoardScene';
-import { drawBoardPaper, fontsReady, newCanvas } from '../scenes/drawPaper';
+import { drawBoardPaper, fontsReady, newCanvas, setPaperFont } from '../scenes/drawPaper';
 import { goFullscreen, keepAwake } from '../lib/device';
 import type { FormField, Review, SiteSettings } from '../lib/types';
 import type { LinkStatus } from '../lib/backend';
@@ -97,6 +97,7 @@ function Board({ backend, device, preview, recheck }: GateCtx) {
   const onReconnect = useCallback(() => resync(true), [resync]);
   const { settings, fields, status } = useSite(backend, device.siteId, { onReview, onReconnect, onSettingsChanged: recheck });
   settingsRef.current = settings;
+  if (settings) setPaperFont(settings.form_font);
   fieldsRef.current = fields;
 
   // Heartbeat, polling safety net and screen wake.
@@ -116,7 +117,7 @@ function Board({ backend, device, preview, recheck }: GateCtx) {
 
   if (!settings) return <Splash text="Loading…" />;
   return (
-    <BoardStage key={settings.quality} settings={settings} fields={fields} status={status} sceneRef={sceneRef} onReady={() => resync(false)}>
+    <BoardStage key={`${settings.quality}-${settings.form_font}`} settings={settings} fields={fields} status={status} sceneRef={sceneRef} onReady={() => resync(false)}>
       {!preview && <ExitMenu backend={backend} device={device} pin={settings.exit_pin || '1234'} extra={status} />}
     </BoardStage>
   );
