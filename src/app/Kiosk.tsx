@@ -1,5 +1,5 @@
 import { ArrowUp } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { KioskScene, type KioskPhase } from '../scenes/KioskScene';
 import { drawKioskPaper, fontsReady, newCanvas, setPaperFont } from '../scenes/drawPaper';
 import { paperFont } from '../lib/fonts';
@@ -136,6 +136,24 @@ function Stage({ settings, fields, ctx }: { settings: SiteSettings; fields: Form
   const set = (k: string, v: string | number) => { setAnswers((a) => ({ ...a, [k]: v })); setErrors((e) => ({ ...e, [k]: '' })); };
 
   const hasContact = fields.some(isContactField);
+
+  // Shrink the writing until the whole form, Send button included, fits on the paper: no scrolling.
+  const [fit, setFit] = useState(1);
+  const baseU = (rect.width / 100) * 0.8;
+  const fitForm = useCallback(() => {
+    const el = formRef.current;
+    if (!el || !rect.height) return;
+    let f = 1;
+    el.style.setProperty('--u', `${baseU}px`);
+    for (let i = 0; i < 12 && el.scrollHeight > el.clientHeight + 1 && f > 0.5; i++) {
+      f *= Math.max(0.9, Math.min(0.98, el.clientHeight / el.scrollHeight));
+      el.style.setProperty('--u', `${baseU * f}px`);
+    }
+    el.scrollTop = 0;
+    setFit(f);
+  }, [baseU, rect.height]);
+  useLayoutEffect(fitForm, [fitForm, fields, settings.heading, settings.subheading, settings.form_font, hasContact, errors, consent]);
+  useEffect(() => { document.fonts?.ready.then(fitForm); }, [fitForm, settings.form_font]);
   const contactGiven = fields.some((f) => isContactField(f) && String(answers[f.key] ?? '').trim());
 
   const validate = () => {
@@ -194,7 +212,7 @@ function Stage({ settings, fields, ctx }: { settings: SiteSettings; fields: Form
           onFocus={() => { setTimeout(adjustForKeyboard, 50); setTimeout(adjustForKeyboard, 400); }}
           onBlur={() => setTimeout(adjustForKeyboard, 100)}
           className="sheet-form"
-          style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height, ['--u' as string]: `${(rect.width / 100) * 0.8}px`, ['--font-hand' as string]: paperFont(settings.form_font).family, ['--hs' as string]: paperFont(settings.form_font).scale, opacity: showForm ? 1 : 0, pointerEvents: showForm ? 'auto' : 'none' }}
+          style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height, ['--u' as string]: `${baseU * fit}px`, ['--font-hand' as string]: paperFont(settings.form_font).family, ['--hs' as string]: paperFont(settings.form_font).scale, opacity: showForm ? 1 : 0, pointerEvents: showForm ? 'auto' : 'none' }}
         >
           <h1>{settings.heading}</h1>
           {settings.subheading && <div className="sub">{settings.subheading}</div>}

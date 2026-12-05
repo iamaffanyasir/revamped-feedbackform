@@ -131,6 +131,8 @@ export function FormPage({ ctx }: P) {
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [optText, setOptText] = useState<Record<string, string>>({});
+  const [panel, setPanel] = useState<'add' | 'font' | ''>('add');
+  const toggle = (k: 'add' | 'font') => setPanel((p) => (p === k ? '' : k));
   useEffect(() => { setList(ctx.fields); setDirty(false); }, [ctx.fields]);
   const existing = new Set(ctx.fields.map((f) => f.id));
 
@@ -157,7 +159,7 @@ export function FormPage({ ctx }: P) {
       <PageHeader icon={ListChecks} title="Form builder" desc="The questions printed on the paper. Guests answer them on the tablet, top to bottom."
         right={<><Btn icon={Plus} onClick={() => add()}>Add question</Btn><Btn kind="primary" icon={Check} disabled={!dirty || busy} onClick={save}>{busy ? 'Saving…' : dirty ? 'Save form' : 'Saved'}</Btn></>} />
       {dirty && <Callout tone="warn">You have unsaved changes. Press <b>Save form</b> to update the tablet.</Callout>}
-      <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
+      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-3">
           {list.map((f, i) => {
             const T = typeOf(f.type);
@@ -169,7 +171,7 @@ export function FormPage({ ctx }: P) {
                     <span className="text-[11px] font-bold text-slate-400">Q{i + 1}</span>
                   </div>
                   <div className="min-w-0 flex-1 space-y-3">
-                    <div className="grid gap-3 md:grid-cols-[1fr_200px]">
+                    <div className="grid gap-3 xl:grid-cols-[1fr_200px]">
                       <label className="block"><span className="mb-1 block text-xs font-medium text-slate-500">Question shown to guests</span>
                         <input className={inputCls} value={f.label} placeholder="e.g. Your name" onChange={(e) => upd(f.id, existing.has(f.id) ? { label: e.target.value } : { label: e.target.value, key: slug(e.target.value) })} />
                       </label>
@@ -205,33 +207,63 @@ export function FormPage({ ctx }: P) {
           })}
           {list.length === 0 && <Empty icon={ListChecks} title="No questions yet">Add at least one question so guests have something to write.</Empty>}
         </div>
-        <div className="space-y-4">
-          <FontPicker ctx={ctx} />
-          <Section title="Add a question" desc="Pick an answer type.">
-            <div className="grid gap-2">
+        <aside className="order-first space-y-3 lg:order-none lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto">
+          <Fold step={1} icon={Plus} title="Add a question" sub="Pick what guests should answer." open={panel === 'add'} onToggle={() => toggle('add')}>
+            <div className="grid gap-1.5">
               {TYPES.map((t) => (
-                <button key={t.value} type="button" onClick={() => add(t.value)} className="flex items-center gap-3 rounded-xl border border-slate-200 px-3 py-2.5 text-left transition hover:border-brand/40 hover:bg-brand/5">
-                  <t.icon size={18} className="text-brand" />
-                  <div><div className="text-sm font-semibold text-slate-800">{t.label}</div><div className="text-xs text-slate-500">{t.hint}</div></div>
-                  <Plus size={16} className="ml-auto text-slate-400" />
+                <button key={t.value} type="button" onClick={() => add(t.value)} className="flex items-center gap-3 rounded-xl border border-slate-200 px-3 py-2 text-left transition hover:border-brand/40 hover:bg-brand/5">
+                  <t.icon size={18} className="shrink-0 text-brand" />
+                  <div className="min-w-0"><div className="text-sm font-semibold text-slate-800">{t.label}</div><div className="truncate text-xs text-slate-500">{t.hint}</div></div>
+                  <Plus size={16} className="ml-auto shrink-0 text-slate-400" />
                 </button>
               ))}
             </div>
-          </Section>
-          <Callout tone="tip" title="Keep it short">Three or four questions fit the paper best. Guests are more likely to finish a short form.</Callout>
-        </div>
+          </Fold>
+          <FontPicker ctx={ctx} open={panel === 'font'} onToggle={() => toggle('font')} />
+          <section className="rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,.04)]">
+            <div className="flex items-center gap-3">
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-white">3</span>
+              <div className="min-w-0 flex-1">
+                <div className="text-sm font-semibold text-slate-900">Save the form</div>
+                <div className="text-xs text-slate-500">{dirty ? 'You have unsaved changes.' : 'Everything is saved.'}</div>
+              </div>
+              <Btn small kind="primary" icon={Check} disabled={!dirty || busy} onClick={save}>{busy ? 'Saving…' : dirty ? 'Save' : 'Saved'}</Btn>
+            </div>
+            <p className="mt-2.5 text-xs text-slate-500">The font saves as soon as you pick it. Long forms shrink to fit the paper, but three or four questions read best.</p>
+          </section>
+        </aside>
       </div>
     </div>
   );
 }
 
-function FontPicker({ ctx }: P) {
-  const cur = paperFont(ctx.settings.form_font);
+function Fold({ step, icon: Icon, title, sub, preview, open, onToggle, children }: { step: number; icon: LucideIcon; title: string; sub?: React.ReactNode; preview?: React.ReactNode; open: boolean; onToggle: () => void; children: React.ReactNode }) {
   return (
-    <Section icon={Type} title="Paper font" desc="The writing on the tablet form and on the TV cards. Saved instantly.">
+    <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,.04)]">
+      <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-slate-50">
+        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-white">{step}</span>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-900"><Icon size={15} className="text-brand" />{title}</div>
+          {sub && <div className="mt-0.5 truncate text-xs text-slate-500">{sub}</div>}
+        </div>
+        <ChevronDown size={18} className={`shrink-0 text-slate-400 transition ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {!open && preview && <div className="px-4 pb-3.5">{preview}</div>}
+      {open && <div className="border-t border-slate-100 p-3">{children}</div>}
+    </section>
+  );
+}
+
+function FontPicker({ ctx, open, onToggle }: P & { open: boolean; onToggle: () => void }) {
+  const cur = paperFont(ctx.settings.form_font);
+  const sample = (f: typeof cur, px = 22) => <div className="truncate leading-tight text-[#1d3f8f]" style={{ fontFamily: f.family, fontWeight: f.bold, fontSize: px * f.scale }}>How was the event?</div>;
+  return (
+    <Fold step={2} icon={Type} title="Paper font" open={open} onToggle={onToggle} sub={<>Now: <b className="font-semibold text-slate-700">{cur.name}</b> · tap to change</>}
+      preview={<div className="rounded-xl border border-slate-200 bg-[#fdf6e3] px-3 py-2">{sample(cur)}</div>}>
+      <p className="mb-3 px-1 text-xs text-slate-500">Used on the tablet form and the TV cards. Saved instantly.</p>
       {(['Handwritten', 'Standard'] as const).map((g) => (
-        <div key={g} className="mb-4 last:mb-0">
-          <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{g === 'Handwritten' ? 'Handwritten' : 'Standard (website fonts)'}</div>
+        <div key={g} className="mb-3 last:mb-0">
+          <div className="mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{g === 'Handwritten' ? 'Handwritten' : 'Standard (website fonts)'}</div>
           <div className="grid gap-1.5">
             {PAPER_FONTS.filter((f) => f.group === g).map((f) => {
               const on = f.id === cur.id;
@@ -239,7 +271,7 @@ function FontPicker({ ctx }: P) {
                 <button key={f.id} type="button" onClick={() => ctx.patch({ form_font: f.id })} aria-pressed={on}
                   className={`flex items-center gap-3 rounded-xl border px-3 py-2 text-left transition ${on ? 'border-brand bg-brand/5 ring-4 ring-brand/10' : 'border-slate-200 hover:border-brand/40 hover:bg-slate-50'}`}>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate leading-tight text-[#1d3f8f]" style={{ fontFamily: f.family, fontWeight: f.bold, fontSize: 24 * f.scale }}>How was the event?</div>
+                    {sample(f)}
                     <div className="mt-0.5 truncate text-xs text-slate-500"><b className="font-semibold text-slate-700">{f.name}</b> · {f.style}</div>
                   </div>
                   {on ? <Check size={18} strokeWidth={3} className="shrink-0 text-brand" /> : <span className="h-[18px] w-[18px] shrink-0 rounded-full border-2 border-slate-300" />}
@@ -249,7 +281,7 @@ function FontPicker({ ctx }: P) {
           </div>
         </div>
       ))}
-    </Section>
+    </Fold>
   );
 }
 
