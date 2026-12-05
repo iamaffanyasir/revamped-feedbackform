@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-hand: 'Caveat', cursive;
+}
+
+html, body, #root { height: 100%; }
+body { margin: 0; background: #0b0b0f; color: #eee; -webkit-font-smoothing: antialiased; }
+
+/* Kiosk & board: no zoom, no pull-to-refresh, no text selection */
+.screen { position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; touch-action: none; user-select: none; -webkit-user-select: none; background: #000 center / cover no-repeat; }
+.screen input, .screen textarea, .screen select { user-select: text; -webkit-user-select: text; touch-action: manipulation; }
+
+/* The HTML form that sits on the paper. Sizes are in --u = 1 % of the sheet's width. */
+.sheet-form { position: absolute; display: flex; flex-direction: column; padding: calc(var(--u) * 8) calc(var(--u) * 9) calc(var(--u) * 6); color: #2b2620; overflow-y: auto; scrollbar-width: none; transition: opacity .25s; touch-action: pan-y; }
+.sheet-form::-webkit-scrollbar { display: none; }
+.sheet-form h1 { font: 700 calc(var(--u) * 8.5) / 1.05 var(--font-hand); margin: 0; }
+.sheet-form .sub { font: 500 calc(var(--u) * 5) / 1.1 var(--font-hand); opacity: .65; margin: calc(var(--u) * 1) 0 calc(var(--u) * 4); }
+.sheet-form label.f { display: block; margin-bottom: calc(var(--u) * 3.2); }
+.sheet-form .lbl { font: 600 calc(var(--u) * 2.6) / 1 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; opacity: .5; }
+.sheet-form .lbl b { color: #b4442c; opacity: 1; }
+.sheet-form input:not([type=checkbox]), .sheet-form textarea, .sheet-form select {
+  display: block; width: 100%; margin-top: calc(var(--u) * .8); background: transparent; border: 0; border-bottom: 2px dashed rgba(43,38,32,.28);
+  font: 500 calc(var(--u) * 6) / 1.15 var(--font-hand); color: #1d3f8f; outline: none; padding: calc(var(--u) * .4) 0; border-radius: 0; resize: none; appearance: none;
+}
+.sheet-form textarea { border: 2px dashed rgba(43,38,32,.22); border-radius: calc(var(--u) * 1.5); padding: calc(var(--u) * 1) calc(var(--u) * 1.6); }
+.sheet-form input:focus, .sheet-form textarea:focus, .sheet-form select:focus { border-color: rgba(29,63,143,.6); }
+.sheet-form .err { font: 600 calc(var(--u) * 2.6) / 1.2 var(--font-sans); color: #b4442c; margin-top: calc(var(--u) * .6); }
+.sheet-form .stars { display: flex; gap: calc(var(--u) * 1.5); margin-top: calc(var(--u) * 1); }
+.sheet-form .stars button { font-size: calc(var(--u) * 8); line-height: 1; background: none; border: 0; padding: 0; color: rgba(43,38,32,.22); transition: transform .15s, color .15s; }
+.sheet-form .stars button.on { color: #e8a33d; }
+.sheet-form .stars button:active { transform: scale(1.25); }
+.sheet-form .consent { display: flex; gap: calc(var(--u) * 2); align-items: flex-start; font: 500 calc(var(--u) * 2.7) / 1.35 var(--font-sans); opacity: .8; margin: calc(var(--u) * 1) 0 calc(var(--u) * 3); }
+.sheet-form .consent input { width: calc(var(--u) * 4); height: calc(var(--u) * 4); flex: none; accent-color: #2b2620; }
+.sheet-form .send { margin-top: auto; align-self: center; font: 700 calc(var(--u) * 6) / 1 var(--font-hand); color: #fdf6e3; background: #2b2620; border: 0; border-radius: 999px; padding: calc(var(--u) * 2.4) calc(var(--u) * 12); box-shadow: 0 calc(var(--u) * .8) calc(var(--u) * 2.5) rgba(0,0,0,.25); transition: transform .15s; }
+.sheet-form .send:active { transform: scale(.95); }
+
+.hint { position: absolute; left: 0; right: 0; text-align: center; font: 700 clamp(28px, 5vmin, 64px) / 1 var(--font-hand); color: #fff; text-shadow: 0 2px 20px rgba(0,0,0,.6); pointer-events: none; transition: opacity .4s, transform .4s; }
+.hint .arrow { display: block; font-size: 1.4em; animation: bob 1.2s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-14px); } }
+.toast { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); font: 700 clamp(48px, 10vmin, 140px) / 1 var(--font-hand); color: #fff; text-shadow: 0 4px 30px rgba(0,0,0,.5); pointer-events: none; animation: pop 2.2s ease forwards; white-space: nowrap; }
+@keyframes pop { 0% { opacity: 0; transform: translate(-50%, -40%) scale(.8); } 15%, 75% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -60%) scale(1); } }
