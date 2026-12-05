@@ -1,12 +1,11 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Info, LayoutDashboard, ShieldCheck, Tablet, Tv, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Info, LayoutDashboard, Tablet, Tv, type LucideIcon } from 'lucide-react';
 import { BrandLockup } from './Brand';
 
 const apps: { to: string; title: string; sub: string; icon: LucideIcon; tag: string }[] = [
   { to: '/kiosk', title: 'Tablet', sub: 'Guests write, crumple and flick their review.', icon: Tablet, tag: 'Open on the tablet' },
   { to: '/board', title: 'TV board', sub: 'Reviews land, unfold and pin to the wall.', icon: Tv, tag: 'Open on the TV' },
   { to: '/admin', title: 'Dashboard', sub: 'Set up your form, look, devices and see insights.', icon: LayoutDashboard, tag: 'For organisers' },
-  { to: '/super', title: 'Super-admin', sub: 'Client logins, plans and limits.', icon: ShieldCheck, tag: 'Eventegration only' },
 ];
 
 export default function Home() {
@@ -23,7 +22,7 @@ export default function Home() {
             <div><b>Demo mode.</b> Everything is stored in this browser. Open the Tablet and TV board in two windows side by side and throw a review across. Sign in with <b>owner@demo.test</b> / <b>demo</b>.</div>
           </div>
         )}
-        <div className="mt-10 grid gap-4 sm:grid-cols-2">
+        <div className="mt-10 grid gap-4 sm:grid-cols-3">
           {apps.map((a) => (
             <Link key={a.to} to={a.to} className="group rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-lg">
               <div className="flex items-center justify-between">

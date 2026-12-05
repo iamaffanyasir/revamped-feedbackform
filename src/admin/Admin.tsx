@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom';
 import {
   Check, CloudOff, Download, ExternalLink, Inbox, LayoutDashboard, LifeBuoy, ListChecks, Loader2, MapPin, Monitor, Palette,
-  Rocket, ShieldCheck, Tablet, Tv, Type, UserRound, type LucideIcon,
+  Rocket, Tablet, Tv, Type, UserRound, type LucideIcon,
 } from 'lucide-react';
 import { getBackend, orgIsActive, type Backend } from '../lib/backend';
 import type { FormField, Profile, Site, SiteSettings } from '../lib/types';
@@ -147,7 +147,6 @@ function Dashboard({ backend, profile }: { backend: Backend; profile: Profile })
                 <a href="/board" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"><Tv size={16} />Open TV<ExternalLink size={13} className="text-slate-400" /></a>
               </>
             )}
-            {profile.role === 'superadmin' && <Link to="/super" className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-3 py-2 text-sm font-medium text-white"><ShieldCheck size={16} />Super-admin</Link>}
           </div>
           <nav className="flex w-full gap-1.5 overflow-x-auto pb-1 lg:hidden">
             {NAV.flatMap((g) => g.items).map(([to, label, Icon]) => (
