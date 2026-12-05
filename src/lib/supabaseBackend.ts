@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Backend, SiteEvents } from './backend';
 import { defaultSettings } from './defaults';
-import type { Device, FormField, OrgUsage, Profile, Review, Site, SiteSettings } from './types';
+import type { Device, FormField, OrgUsage, Profile, Review, Site, SiteSettings, SuperOverview } from './types';
 
 function check<T>(res: { data: T; error: { message: string } | null }): T {
   if (res.error) throw new Error(res.error.message);
@@ -130,5 +130,11 @@ export function createSupabaseBackend(url: string, key: string): Backend {
     async createClient(input) { await invoke('create-client', { ...input }); },
     async setClientStatus(orgId, patch) { await invoke('set-client-status', { action: 'status', org_id: orgId, ...patch }); },
     async resetPassword(userId, password) { await invoke('set-client-status', { action: 'password', user_id: userId, password }); },
+    async superOverview() {
+      const { data, error } = await sb.rpc('super_overview');
+      if (error) throw new Error(/super_overview/.test(error.message) ? 'Run supabase/migrations/0003_super_dashboard.sql in the SQL editor to turn on the dashboard.' : error.message);
+      return data as SuperOverview;
+    },
+    async renameClient(orgId, name) { check(await sb.from('organizations').update({ name }).eq('id', orgId)); },
   };
 }

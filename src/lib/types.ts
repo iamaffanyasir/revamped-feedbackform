@@ -90,3 +90,34 @@ export interface OrgUsage {
   reviews_this_month: number;
   last_activity: string | null;
 }
+
+export interface ClientSite {
+  id: string;
+  name: string;
+  created_at: string | null;
+  reviews_total: number;
+  reviews_30d: number;
+  devices: number;
+  devices_online: number;
+  last_activity: string | null;
+}
+
+/** One client in the super-admin dashboard. */
+export interface ClientStats extends OrgUsage {
+  owner_last_sign_in: string | null;
+  site_list: ClientSite[];
+  devices: number;
+  devices_online: number;
+  reviews_total: number;
+  reviews_30d: number;
+  reviews_prev_30d: number;
+  /** Reviews per day for the last 30 days, oldest first. */
+  daily: number[];
+}
+
+export interface SuperOverview {
+  generated_at: string;
+  /** Reviews per day across every client, last 30 days, oldest first. */
+  daily: { day: string; reviews: number }[];
+  clients: ClientStats[];
+}

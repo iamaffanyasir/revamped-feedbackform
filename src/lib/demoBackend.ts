@@ -235,5 +235,47 @@ export function createDemoBackend(): Backend {
         load().sites.filter((s) => s.org_id === orgId).map((s) => ({ type: 'settings' as const, site_id: s.id })));
     },
     async resetPassword(userId, password) { mutate((db) => { const u = db.users.find((x) => x.id === userId); if (u) u.password = password; }); },
+    async renameClient(orgId, name) { mutate((db) => { const o = db.orgs.find((x) => x.id === orgId); if (o) o.name = name; }); },
+    async superOverview() {
+      const db = load();
+      const now = Date.now(), DAY = 86_400_000;
+      const start = new Date(); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() - 29);
+      const month = new Date(); month.setDate(1); month.setHours(0, 0, 0, 0);
+      const t = (s: string | null) => (s ? new Date(s).getTime() : 0);
+      const dayIdx = (s: string) => Math.floor((t(s) - start.getTime()) / DAY);
+      const latest = (...xs: (string | null | undefined)[]) => xs.filter(Boolean).sort().pop() ?? null;
+      const online = (d: Device) => !!d.last_seen_at && now - t(d.last_seen_at) < 11 * 60_000;
+      const daily = Array.from({ length: 30 }, (_, i) => ({ day: new Date(start.getTime() + i * DAY).toISOString().slice(0, 10), reviews: 0 }));
+      for (const r of db.reviews) { const i = dayIdx(r.created_at); if (i >= 0 && i < 30) daily[i].reviews++; }
+      const clients = db.orgs.map((org) => {
+        const site_list = db.sites.filter((s) => s.org_id === org.id).map((s) => {
+          const revs = db.reviews.filter((r) => r.site_id === s.id);
+          const devs = db.devices.filter((d) => d.site_id === s.id);
+          return {
+            id: s.id, name: s.name, created_at: (s as Site & { created_at?: string }).created_at ?? null,
+            reviews_total: revs.length, reviews_30d: revs.filter((r) => now - t(r.created_at) < 30 * DAY).length,
+            devices: devs.length, devices_online: devs.filter(online).length,
+            last_activity: latest(...revs.map((r) => r.created_at), ...devs.map((d) => d.last_seen_at)),
+          };
+        });
+        const ids = new Set(site_list.map((s) => s.id));
+        const revs = db.reviews.filter((r) => ids.has(r.site_id));
+        const owner = db.users.find((u) => u.org_id === org.id && u.role === 'owner');
+        const d = Array<number>(30).fill(0);
+        for (const r of revs) { const i = dayIdx(r.created_at); if (i >= 0 && i < 30) d[i]++; }
+        return {
+          org, owner_email: owner?.email ?? null, owner_id: owner?.id ?? null, owner_last_sign_in: null,
+          sites: site_list.length, site_list,
+          devices: site_list.reduce((a, s) => a + s.devices, 0), devices_online: site_list.reduce((a, s) => a + s.devices_online, 0),
+          reviews_total: revs.length,
+          reviews_30d: revs.filter((r) => now - t(r.created_at) < 30 * DAY).length,
+          reviews_prev_30d: revs.filter((r) => now - t(r.created_at) >= 30 * DAY && now - t(r.created_at) < 60 * DAY).length,
+          reviews_this_month: revs.filter((r) => t(r.created_at) >= month.getTime()).length,
+          last_activity: latest(...site_list.map((s) => s.last_activity)),
+          daily: d,
+        };
+      });
+      return { generated_at: new Date().toISOString(), daily, clients };
+    },
   };
 }

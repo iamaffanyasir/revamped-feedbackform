@@ -1,4 +1,4 @@
-import type { Answers, DeviceRole, Device, FormField, OrgUsage, Profile, Review, ReviewStatus, Site, SiteSettings } from './types';
+import type { Answers, DeviceRole, Device, FormField, OrgUsage, Profile, Review, ReviewStatus, Site, SiteSettings, SuperOverview } from './types';
 
 export type LinkStatus = 'live' | 'polling' | 'offline';
 
@@ -51,6 +51,9 @@ export interface Backend {
   createClient(input: CreateClientInput): Promise<void>;
   setClientStatus(orgId: string, patch: { active?: boolean; plan_expires_at?: string | null; max_sites?: number }): Promise<void>;
   resetPassword(userId: string, password: string): Promise<void>;
+  /** Everything the super-admin dashboard shows: clients, their sites, devices and usage. */
+  superOverview(): Promise<SuperOverview>;
+  renameClient(orgId: string, name: string): Promise<void>;
 }
 
 export const orgIsActive = (p: Profile | null) => {

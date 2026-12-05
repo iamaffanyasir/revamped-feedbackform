@@ -169,7 +169,7 @@ export function OverviewPage({ ctx }: { ctx: AdminCtx }) {
 
 const pct = (a: number, b: number) => (b ? ((a - b) / b) * 100 : null);
 
-function Kpi({ icon: Icon, label, value, sub, delta, extra, bar }: { icon: LucideIcon; label: string; value: string; sub?: string; delta?: number | null; extra?: React.ReactNode; bar?: number }) {
+export function Kpi({ icon: Icon, label, value, sub, delta, extra, bar }: { icon: LucideIcon; label: string; value: string; sub?: string; delta?: number | null; extra?: React.ReactNode; bar?: number }) {
   return (
     <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,.04)]">
       <div className="flex items-center justify-between">
@@ -193,7 +193,7 @@ function Kpi({ icon: Icon, label, value, sub, delta, extra, bar }: { icon: Lucid
   );
 }
 
-function BarChart({ data, height, color = 'bg-brand', every }: { data: { label: string; value: number }[]; height: number; color?: string; every?: number }) {
+export function BarChart({ data, height, color = 'bg-brand', every }: { data: { label: string; value: number }[]; height: number; color?: string; every?: number }) {
   const max = Math.max(1, ...data.map((d) => d.value));
   const step = every ?? Math.max(1, Math.ceil(data.length / 10));
   const ticks = [max, Math.round(max / 2), 0];

@@ -11,6 +11,7 @@ Nothing links to `/super` in the app. To open it, type the address yourself, for
 | `/super` page | The console you use in the browser | `src/super/Super.tsx` |
 | `create-client` function | Creates the organisation, the owner's login and a first site | `supabase/functions/create-client` |
 | `set-client-status` function | Turns a client on or off, changes the plan, resets a password | `supabase/functions/set-client-status` |
+| `super_overview()` database function | Feeds the dashboard: every client with its sites, devices, plan and review analytics | `supabase/migrations/0003_super_dashboard.sql` |
 | `org_usage()` database function | Lists clients with their sites, reviews and last activity | `supabase/migrations/0001_init.sql` |
 | `profiles.role = 'superadmin'` | Marks your login as the super-admin | the SQL in step 3 |
 
@@ -81,6 +82,10 @@ select u.email, p.role
 from public.profiles p join auth.users u on u.id = p.id
 where p.role = 'superadmin';
 ```
+
+## Step 3b: Turn on the dashboard analytics
+
+Open **SQL Editor → New query**, paste the whole of [`supabase/migrations/0003_super_dashboard.sql`](supabase/migrations/0003_super_dashboard.sql) and click **Run**. It adds one read-only function, `super_overview()`. The `/super` page uses it for the client list, site and device counts, plan status and review charts. Only the super-admin can call it, and it is safe to run again.
 
 ## Step 4: Turn off public sign-ups
 
